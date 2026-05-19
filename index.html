@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#161b22">
+<title>Panini FIFA World Cup 2026 — Clasificador</title>
+<style>
+/* ── DARK theme (default) ── */
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #1c2128;
+  --bg4: #21262d;
+  --sidebar-bg: #0d1117;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --border: #30363d;
+  --border2: #484f58;
+  --radius: 10px;
+  --tr: 0.18s ease;
+  --shadow: rgba(0,0,0,0.5);
+
+  /* Status */
+  --missing-bg: #161b22;
+  --missing-border: #30363d;
+  --owned-bg: #0d2818;
+  --owned-border: #2ea043;
+  --repeated-bg: #2d1500;
+  --repeated-border: #e8751a;
+
+  /* Named semantic tokens */
+  --chip-total-bg: #21262d;
+  --chip-owned-bg: #0d2818;
+  --chip-owned-text: #3fb950;
+  --chip-missing-bg: #161b22;
+  --chip-dup-bg: #2d1500;
+  --foil-bg: linear-gradient(135deg, #0f1b0f, #1a1a0d, #1f1a00);
+  --foil-border: #b8860b;
+  --ring-empty: #21262d;
+  --ring-text: #e6edf3;
+  --ring-sub: #8b949e;
+  --blue-chip-bg: #0c2a4a;
+  --blue-chip-border: #388bfd;
+  --blue-chip-text: #58a6ff;
+  --hero-stat-bg: #21262d;
+  --scrollbar-thumb: #30363d;
+
+  /* Groups */
+  --gA: #e74c3c; --gB: #e67e22; --gC: #d4ac0d; --gD: #27ae60;
+  --gE: #16a085; --gF: #2980b9; --gG: #8e44ad; --gH: #d81b60;
+  --gI: #00acc1; --gJ: #7cb342; --gK: #e64a19; --gL: #546e7a;
+
+  /* Layout heights */
+  --header-h: 52px;
+  --bnav-h: 0px;  /* 0 on desktop, 58px on mobile via media query */
+}
+
+/* ── LIGHT theme ── */
+[data-theme="light"] {
+  --bg: #f6f8fa;
+  --bg2: #ffffff;
+  --bg3: #f0f2f5;
+  --bg4: #eaeef2;
+  --sidebar-bg: #f0f2f5;
+  --text: #1f2328;
+  --text2: #57606a;
+  --border: #d0d7de;
+  --border2: #b9c0c8;
+  --shadow: rgba(0,0,0,0.12);
+
+  --missing-bg: #f6f8fa;
+  --missing-border: #d0d7de;
+  --owned-bg: #dafbe1;
+  --owned-border: #1a7f37;
+  --repeated-bg: #fff3cd;
+  --repeated-border: #bf8700;
+
+  --chip-total-bg: #eaeef2;
+  --chip-owned-bg: #dafbe1;
+  --chip-owned-text: #1a7f37;
+  --chip-missing-bg: #f0f2f5;
+  --chip-dup-bg: #fff3cd;
+  --foil-bg: linear-gradient(135deg, #fffef0, #fffff5, #fefde8);
+  --foil-border: #c9a000;
+  --ring-empty: #e8ecf0;
+  --ring-text: #1f2328;
+  --ring-sub: #57606a;
+  --blue-chip-bg: #ddf4ff;
+  --blue-chip-border: #0969da;
+  --blue-chip-text: #0969da;
+  --hero-stat-bg: #f0f2f5;
+  --scrollbar-thumb: #d0d7de;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  height: 100svh; /* iOS Safari: excluye chrome del browser */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── HEADER ─── */
+#stats-bar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 100;
+}
+
+#stats-bar h1 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffd700;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+
+.stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.stat-chip.total   { background: var(--chip-total-bg);   color: var(--text2); }
+.stat-chip.owned   { background: var(--chip-owned-bg);   color: var(--chip-owned-text); }
+.stat-chip.missing { background: var(--chip-missing-bg); color: var(--text2); }
+.stat-chip.dup     { background: var(--chip-dup-bg);     color: #e8751a; }
+
+.progress-wrap {
+  flex: 1;
+  min-width: 80px;
+  max-width: 200px;
+  height: 6px;
+  background: var(--bg4);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2ea043, #56d364);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+#search-input {
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 5px 10px;
+  font-size: 13px;
+  width: 160px;
+  outline: none;
+  transition: border-color var(--tr);
+}
+#search-input:focus { border-color: #58a6ff; }
+
+.filter-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg4);
+  color: var(--text2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--tr);
+  white-space: nowrap;
+}
+.filter-btn:hover { border-color: var(--text2); color: var(--text); }
+.filter-btn.active { background: #21262d; border-color: #58a6ff; color: #58a6ff; }
+
+.csv-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg4);
+  color: var(--text2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--tr);
+  white-space: nowrap;
+}
+.csv-btn:hover { border-color: #ffd700; color: #ffd700; }
+.csv-btn.import-btn { border-color: #388bfd; color: #388bfd; }
+.csv-btn.import-btn:hover { background: #0c2a4a; }
+
+#hamburger {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text2);
+  padding: 5px 8px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* ─── MAIN LAYOUT ─── */
+#main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ─── SIDEBAR ─── */
+#sidebar {
+  width: 210px;
+  min-width: 210px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.sidebar-section {
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-group-header {
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+  transition: opacity var(--tr);
+}
+.sidebar-group-header:hover { opacity: 0.85; }
+.sidebar-group-header .chevron {
+  font-size: 10px;
+  transition: transform 0.2s;
+}
+.sidebar-section.collapsed .chevron { transform: rotate(-90deg); }
+.sidebar-section.collapsed .sidebar-team-list { display: none; }
+
+.sidebar-team-list { list-style: none; padding: 2px 0 6px; }
+.sidebar-team-list li {
+  padding: 5px 12px 5px 20px;
+  font-size: 12px;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 4px;
+  margin: 0 4px;
+  transition: all var(--tr);
+}
+.sidebar-team-list li:hover { background: var(--bg4); color: var(--text); }
+.sidebar-team-list li.active { color: var(--text); font-weight: 600; }
+.sidebar-team-list li .team-progress {
+  font-size: 10px;
+  color: var(--text2);
+}
+
+.sidebar-special {
+  padding: 8px 12px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffd700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  transition: opacity var(--tr);
+}
+.sidebar-special:hover { opacity: 0.8; }
+.sidebar-special.active { background: var(--bg4); }
+
+/* ─── CONTENT ─── */
+#content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* ─── TEAM HEADER ─── */
+#team-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.team-code-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--bg4);
+  color: var(--text2);
+  font-family: monospace;
+}
+
+#team-title {
+  font-size: 20px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.group-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 12px;
+  letter-spacing: 0.05em;
+}
+
+.team-mini-stats {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text2);
+  text-align: right;
+}
+.team-mini-stats strong { color: var(--text); }
+
+/* ─── TEAM HEADER COMPLETE ─── */
+#team-header.team-header-complete {
+  background: linear-gradient(135deg, #1e1500, #2e2000, #1e1500);
+  border-color: #ffd700;
+  box-shadow: 0 0 18px rgba(255,215,0,0.3), inset 0 0 30px rgba(255,215,0,0.05);
+  position: relative; overflow: hidden;
+}
+#team-header.team-header-complete::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 20%, rgba(255,215,0,0.1) 40%, rgba(255,255,140,0.2) 50%, rgba(255,215,0,0.1) 60%, transparent 80%);
+  background-size: 200% 100%;
+  animation: shimmer 3.5s infinite linear;
+}
+#team-header.team-header-complete > * { position: relative; z-index: 1; }
+#team-header.team-header-complete #team-title { color: #ffd700; }
+#team-header.team-header-complete .team-code-badge { background: rgba(255,215,0,0.15); color: #ffd700; border: 1px solid rgba(255,215,0,0.4); }
+#team-header.team-header-complete .group-badge { background: rgba(255,215,0,0.15) !important; color: #ffd700 !important; }
+#team-header.team-header-complete .team-mini-stats { color: rgba(255,215,0,0.7); }
+#team-header.team-header-complete .team-mini-stats strong { color: #ffd700; }
+[data-theme="light"] #team-header.team-header-complete {
+  background: linear-gradient(135deg, #fffae0, #fff5b0, #fffae0);
+  border-color: #c9a000;
+  box-shadow: 0 0 18px rgba(201,160,0,0.3);
+}
+[data-theme="light"] #team-header.team-header-complete #team-title { color: #7a5900; }
+
+/* ─── STICKER GRID ─── */
+#sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+/* ─── STICKER CARD ─── */
+.sticker-card {
+  position: relative;
+  border: 2px solid var(--missing-border);
+  background: var(--missing-bg);
+  border-radius: var(--radius);
+  padding: 10px 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--tr), box-shadow var(--tr), border-color var(--tr), background var(--tr);
+  overflow: hidden;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+.sticker-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+.sticker-card:active { transform: scale(0.97); }
+
+.sticker-card.status-owned {
+  background: var(--owned-bg);
+  border-color: var(--owned-border);
+}
+.sticker-card.status-repeated {
+  background: var(--repeated-bg);
+  border-color: var(--repeated-border);
+  box-shadow: 0 0 8px rgba(232,117,26,0.25);
+}
+.sticker-card.hidden-card { display: none; }
+
+/* FOIL effect */
+.sticker-card.foil {
+  border-color: var(--foil-border);
+  background: var(--foil-bg);
+}
+.sticker-card.foil::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255,215,0,0.12) 35%,
+    rgba(255,255,150,0.2) 50%,
+    rgba(255,215,0,0.12) 65%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2.8s infinite linear;
+  pointer-events: none;
+  border-radius: calc(var(--radius) - 2px);
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.sticker-card.foil:hover::before {
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    rgba(255,215,0,0.25) 35%,
+    rgba(255,255,180,0.45) 50%,
+    rgba(255,215,0,0.25) 65%,
+    transparent 85%
+  );
+  animation-duration: 1.2s;
+}
+.sticker-card.foil .sticker-num { color: #ffd700; }
+
+/* Card inner elements */
+.sticker-num {
+  font-size: 10px;
+  font-weight: 700;
+  font-family: monospace;
+  color: var(--text2);
+  align-self: flex-start;
+}
+
+.sticker-type-icon {
+  font-size: 22px;
+  line-height: 1;
+  margin: 2px 0;
+}
+
+.sticker-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.sticker-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  transition: background var(--tr);
+}
+.status-owned .sticker-status-dot    { background: #2ea043; }
+.status-repeated .sticker-status-dot { background: #e8751a; }
+
+/* Duplicate badge */
+.dup-badge {
+  display: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #e8751a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  border-radius: 10px;
+  padding: 1px 6px;
+  pointer-events: none;
+}
+.status-repeated .dup-badge { display: block; }
+
+/* Qty controls */
+.qty-controls {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+.status-repeated .qty-controls { display: flex; }
+
+.qty-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--repeated-border);
+  background: transparent;
+  color: #e8751a;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: background var(--tr);
+}
+.qty-btn:hover { background: rgba(232,117,26,0.2); }
+
+.qty-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e8751a;
+  min-width: 16px;
+  text-align: center;
+}
+
+/* Search highlight */
+.sticker-card.search-match {
+  box-shadow: 0 0 0 2px #58a6ff;
+}
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 999;
+  max-width: 320px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+}
+.toast.visible { opacity: 1; transform: translateY(0); }
+.toast.success { border-color: #2ea043; }
+.toast.error   { border-color: #f85149; }
+
+/* ─── CSV SYNC STATUS ─── */
+#csv-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all var(--tr);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#csv-status.disconnected { color: var(--text2); background: var(--bg4); }
+#csv-status.disconnected:hover { border-color: #2ea043; color: #2ea043; }
+#csv-status.connected { color: #3fb950; background: #0d2818; border-color: #2ea043; }
+#csv-status.pending   { color: #e8751a; background: #2d1500; border-color: #e8751a; }
+#csv-status .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; flex-shrink: 0;
+}
+#save-indicator {
+  font-size: 11px;
+  color: #3fb950;
+  opacity: 0;
+  transition: opacity 0.35s;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#save-indicator.visible { opacity: 1; }
+
+/* ─── OVERLAY (mobile) ─── */
+#sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 150;
+}
+
+/* ─── MOBILE ─── */
+/* ══════════════════════════════════════════════════════
+   MOBILE  (≤ 680px)
+   Todas las reglas mobile en un solo bloque.
+══════════════════════════════════════════════════════ */
+@media (max-width: 680px) {
+
+  /* ── Variables móviles ── */
+  :root { --bnav-h: 58px; }
+
+  /* ── Layout raíz ── */
+  body { height: 100svh; }
+  #main-layout { height: calc(100svh - var(--header-h) - var(--bnav-h)); }
+
+  /* ── Header: fila única compacta ── */
+  #stats-bar {
+    padding: 0 10px;
+    min-height: var(--header-h);
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  #hamburger { display: flex !important; align-items: center; justify-content: center; }
+  #stats-bar h1 { font-size: 13px; white-space: nowrap; }
+  /* Ocultar chips verbosos, quedan en el dashboard */
+  .stat-chip { display: none; }
+  .progress-wrap { flex: 1; min-width: 50px; max-width: none; }
+  /* Ocultar todo lo del escritorio que no cabe */
+  #csv-status, #save-indicator, #search-input,
+  .filter-btn, .csv-btn, .import-btn { display: none !important; }
+
+  /* ── Sidebar off-canvas (arranca bajo el header) ── */
+  #sidebar {
+    position: fixed;
+    top: var(--header-h); bottom: var(--bnav-h);
+    left: -250px; width: 240px;
+    z-index: 200;
+    transition: left 0.25s ease;
+    border-right: 1px solid var(--border);
+  }
+  #sidebar.open { left: 0; }
+  #sidebar-overlay { top: var(--header-h); bottom: var(--bnav-h); }
+  #sidebar-overlay.visible { display: block; }
+
+  /* ── Contenido principal ── */
+  #content { padding: 10px 10px 16px; }
+  #team-header { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
+  .team-mini-stats { width: 100%; }
+
+  /* Filtros móviles (visibles en vista grid) */
+  #mobile-filters {
+    display: flex;
+    gap: 6px; padding: 6px 10px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #mobile-filters::-webkit-scrollbar { display: none; }
+  #mobile-filters .filter-btn {
+    display: inline-flex !important;
+    white-space: nowrap; flex-shrink: 0;
+    padding: 5px 12px; font-size: 12px;
+  }
+
+  /* ── Sticker grid: 4 columnas táctiles ── */
+  #sticker-grid {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 6px;
+  }
+  .sticker-card { min-height: 96px; padding: 8px 6px; }
+  .sticker-name { font-size: 9.5px; }
+  .sticker-num  { font-size: 9px; }
+  .sticker-type-icon { font-size: 18px; }
+  /* Touch: quitar hover transform en celular */
+  .sticker-card:hover { transform: none; }
+  .sticker-card:active { transform: scale(0.95); }
+
+  /* ── Dashboard ── */
+  .dash-hero { grid-template-columns: 1fr; gap: 14px; padding: 14px 16px; }
+  .dash-ring-center { flex-direction: row; align-items: center; gap: 16px; }
+  .dash-ring-center svg { width: 120px !important; height: 120px !important; }
+  .ring-legend { font-size: 10px; gap: 4px; }
+  .hero-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .hero-stat .sv { font-size: 20px; }
+  .hero-stat { padding: 10px 12px; }
+  .dash-row { grid-template-columns: 1fr; gap: 14px; }
+  .team-progress-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 6px;
+  }
+  .tpg-card { padding: 8px 10px; }
+  .dash-section-title { font-size: 10px; }
+  .group-bar-row { grid-template-columns: 64px 1fr 44px; gap: 6px; }
+  .group-bar-label { font-size: 11px; }
+  .group-bar-track { height: 10px; }
+  .group-bar-stats { font-size: 10px; }
+
+  /* ── Vista por grupos ── */
+  .gv-teams-grid { grid-template-columns: 1fr 1fr; }
+  .gv-team-panel:nth-child(2n) { border-right: none; }
+  .gv-sticker-mini-grid { grid-template-columns: repeat(5,1fr); gap: 2px; padding: 6px; }
+  .gv-mini-card { font-size: 7px; }
+
+  /* ── Vista repetidas ── */
+  .rep-header-bar { gap: 6px; }
+  .rep-hero-chip { padding: 8px 12px; font-size: 12px; }
+  .rep-hero-chip strong { font-size: 18px; }
+
+  /* ── Modal de reporte: sheet desde abajo ── */
+  .report-modal { padding: 0; align-items: flex-end; }
+  .report-box {
+    width: 100%; max-height: 94svh;
+    border-radius: 16px 16px 0 0;
+    animation: sheet-up 0.22s ease;
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+  .report-textarea { min-height: 240px; font-size: 11px; }
+
+  /* ── Bottom nav: visible ── */
+  #bottom-nav { display: flex; }
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* ─── EMPTY STATE ─── */
+#empty-state {
+  display: none;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text2);
+}
+#empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+/* ─── SIDEBAR NAV PILLS ─── */
+.sidebar-nav-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  color: var(--text2);
+  transition: all var(--tr);
+  user-select: none;
+}
+.sidebar-nav-pill:hover { color: var(--text); background: var(--bg4); }
+.sidebar-nav-pill.active { color: var(--text); background: var(--bg4); }
+.sidebar-nav-pill .pill-icon { font-size: 14px; }
+.sidebar-nav-pill .pill-badge {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--bg4);
+  color: var(--text2);
+  font-weight: 600;
+}
+.sidebar-nav-pill.active .pill-badge { background: var(--border); }
+
+/* ─── DASHBOARD ─── */
+#dashboard-view { display: none; }
+
+.dash-hero {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.dash-ring-center { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ring-legend {
+  display: flex; flex-direction: column; gap: 5px;
+  font-size: 11px; color: var(--text2);
+}
+.ring-legend-item { display: flex; align-items: center; gap: 6px; }
+.ring-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.hero-stat {
+  padding: 14px 16px;
+  background: var(--bg4);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: border-color var(--tr);
+}
+.hero-stat:hover { border-color: var(--text2); }
+.hero-stat .sv { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.hero-stat .sl { font-size: 11px; color: var(--text2); margin-top: 3px; }
+.hero-stat.green .sv { color: #3fb950; }
+.hero-stat.orange .sv { color: #e8751a; }
+.hero-stat.blue .sv { color: #58a6ff; }
+.hero-stat.gold .sv { color: #ffd700; }
+.hero-stat.red .sv { color: #f85149; }
+
+.dash-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.dash-section { margin-bottom: 20px; }
+.dash-section-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.09em; color: var(--text2); margin-bottom: 12px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 6px;
+}
+.dash-section-title span { font-weight: 400; font-size: 10px; text-transform: none; letter-spacing: 0; }
+
+/* Group bars */
+.group-bar-row {
+  display: grid; grid-template-columns: 78px 1fr 52px;
+  align-items: center; gap: 8px; margin-bottom: 6px;
+}
+.group-bar-label { font-size: 12px; font-weight: 700; }
+.group-bar-track {
+  height: 12px; background: var(--bg4); border-radius: 6px; overflow: hidden;
+}
+.group-bar-fill {
+  height: 100%; border-radius: 6px;
+  transition: width 0.7s cubic-bezier(0.4,0,0.2,1); min-width: 0;
+}
+.group-bar-stats { font-size: 10px; color: var(--text2); text-align: right; }
+
+/* Team grid */
+.team-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 7px;
+}
+.tpg-card {
+  padding: 9px 11px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; transition: border-color var(--tr), transform var(--tr);
+  position: relative; overflow: hidden;
+}
+.tpg-card:hover { border-color: var(--text2); transform: translateY(-1px); }
+.tpg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.tpg-name { font-size: 11px; font-weight: 600; }
+.tpg-pct { font-size: 11px; font-weight: 800; }
+.tpg-track { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; margin-bottom: 3px; }
+.tpg-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+.tpg-sub { font-size: 10px; color: var(--text2); }
+
+/* ── Equipo COMPLETO ────────────────────────────────────────────────
+   IMPORTANTE: shimmer y badge "🏆" solo en .tpg-card (tiene
+   position:relative + overflow:hidden). Los demás contextos
+   (sidebar li, gv-team-panel) no tienen contención y los
+   pseudo-elementos absolutos se filtrarían por toda la página.
+──────────────────────────────────────────────────────────────── */
+
+/* Dashboard cards */
+.tpg-card.team-complete {
+  background: linear-gradient(135deg, #1e1500, #2e2000, #1e1500) !important;
+  border-color: #ffd700 !important;
+  box-shadow: 0 0 16px rgba(255,215,0,0.35), inset 0 0 24px rgba(255,215,0,0.06) !important;
+}
+.tpg-card.team-complete::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%, rgba(255,215,0,0.14) 38%,
+    rgba(255,255,140,0.28) 50%, rgba(255,215,0,0.14) 62%, transparent 80%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s infinite linear;
+}
+.tpg-card.team-complete::after {
+  content: '🏆';
+  position: absolute; top: 5px; right: 6px;
+  font-size: 13px; z-index: 2; pointer-events: none;
+  filter: drop-shadow(0 0 4px rgba(255,215,0,0.7));
+  animation: trophy-pulse 2.5s ease-in-out infinite;
+}
+@keyframes trophy-pulse {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%       { transform: scale(1.15); opacity: 0.85; }
+}
+.tpg-card.team-complete > * { position: relative; z-index: 1; }
+.tpg-card.team-complete .tpg-name { color: #ffd700 !important; }
+.tpg-card.team-complete .tpg-pct  { color: #ffd700 !important; font-size: 12px !important; }
+.tpg-card.team-complete .tpg-sub  { color: rgba(255,215,0,0.65) !important; }
+.tpg-card.team-complete .tpg-track { background: rgba(255,215,0,0.15) !important; }
+.tpg-card.team-complete .tpg-fill  { background: linear-gradient(90deg,#b8860b,#ffd700,#b8860b) !important; }
+.tpg-card.team-complete:hover { border-color: #ffe566 !important; box-shadow: 0 0 22px rgba(255,215,0,0.55) !important; transform: translateY(-2px); }
+
+/* Sidebar — solo color, sin pseudo-elementos ni sombras */
+.sidebar-team-list li.team-complete {
+  color: #ffd700 !important;
+  font-weight: 700;
+  background: rgba(255,215,0,0.08) !important;
+  border-radius: 4px;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+.sidebar-team-list li.team-complete .team-progress { color: #ffd700 !important; }
+
+/* Vista Por Grupos — shimmer solo dentro del header (tiene overflow:hidden) */
+.gv-team-panel.team-complete .gv-team-header {
+  background: linear-gradient(135deg, #2e2000, #1e1500) !important;
+  border-bottom-color: #ffd700;
+  position: relative; overflow: hidden;
+}
+.gv-team-panel.team-complete .gv-team-header::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 25%, rgba(255,215,0,0.2) 50%, transparent 75%);
+  background-size: 200% 100%;
+  animation: shimmer 3s infinite linear;
+}
+.gv-team-panel.team-complete .gv-team-name     { color: #ffd700 !important; }
+.gv-team-panel.team-complete .gv-team-pct      { color: #ffd700 !important; }
+.gv-team-panel.team-complete .gv-team-bar-fill { background: linear-gradient(90deg,#b8860b,#ffd700,#b8860b) !important; }
+
+/* ── Tema claro ── */
+[data-theme="light"] .tpg-card.team-complete {
+  background: linear-gradient(135deg, #fffae0, #fff5b0, #fffae0) !important;
+  border-color: #c9a000 !important;
+  box-shadow: 0 0 16px rgba(201,160,0,0.3), inset 0 0 24px rgba(255,215,0,0.1) !important;
+}
+[data-theme="light"] .tpg-card.team-complete::before {
+  background: linear-gradient(
+    110deg,
+    transparent 20%, rgba(255,215,0,0.22) 38%,
+    rgba(255,240,80,0.4) 50%, rgba(255,215,0,0.22) 62%, transparent 80%
+  );
+}
+[data-theme="light"] .tpg-card.team-complete .tpg-name { color: #7a5900 !important; }
+[data-theme="light"] .tpg-card.team-complete .tpg-pct  { color: #c9a000 !important; }
+[data-theme="light"] .tpg-card.team-complete .tpg-sub  { color: #a07800 !important; }
+[data-theme="light"] .tpg-card.team-complete:hover { border-color: #a07800 !important; box-shadow: 0 0 22px rgba(201,160,0,0.45) !important; }
+[data-theme="light"] .sidebar-team-list li.team-complete { color: #7a5900 !important; background: rgba(201,160,0,0.1) !important; }
+[data-theme="light"] .sidebar-team-list li.team-complete .team-progress { color: #c9a000 !important; }
+[data-theme="light"] .gv-team-panel.team-complete .gv-team-header { background: linear-gradient(135deg,#fff5b0,#fffae0) !important; }
+[data-theme="light"] .gv-team-panel.team-complete .gv-team-name { color: #7a5900 !important; }
+[data-theme="light"] .gv-team-panel.team-complete .gv-team-pct  { color: #c9a000 !important; }
+
+/* ─── GROUPS VIEW ─── */
+#groups-view { display: none; }
+
+.gv-group-block {
+  margin-bottom: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.gv-group-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  border-left: 4px solid transparent;
+  cursor: pointer;
+  user-select: none;
+}
+.gv-group-header:hover { opacity: 0.9; }
+.gv-group-title { font-size: 13px; font-weight: 800; flex: 1; }
+.gv-group-meta { font-size: 11px; color: var(--text2); }
+.gv-group-pct { font-size: 11px; font-weight: 700; }
+
+.gv-teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0;
+}
+.gv-team-panel {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.gv-team-panel:last-child { border-right: none; }
+.gv-team-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background var(--tr);
+}
+.gv-team-header:hover { background: var(--bg4); }
+.gv-team-name { font-size: 12px; font-weight: 700; flex: 1; }
+.gv-team-pct { font-size: 11px; font-weight: 700; }
+.gv-team-bar { height: 3px; background: var(--border); }
+.gv-team-bar-fill { height: 100%; transition: width 0.5s ease; }
+
+.gv-sticker-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  padding: 8px;
+}
+.gv-mini-card {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  border: 1.5px solid var(--missing-border);
+  background: var(--missing-bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 9px;
+  text-align: center;
+  padding: 2px;
+  transition: transform var(--tr), border-color var(--tr), background var(--tr);
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+.gv-mini-card:hover { transform: scale(1.08); z-index: 2; }
+.gv-mini-card:active { transform: scale(0.95); }
+.gv-mini-card.status-owned    { background: var(--owned-bg);    border-color: var(--owned-border); }
+.gv-mini-card.status-repeated { background: var(--repeated-bg); border-color: var(--repeated-border); }
+.gv-mini-card .gv-num { font-weight: 700; font-family: monospace; font-size: 8px; color: var(--text2); }
+.gv-mini-card .gv-icon { font-size: 11px; line-height: 1; }
+.gv-mini-card .gv-name { font-size: 7.5px; color: var(--text); line-height: 1.2; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.gv-mini-card.foil { border-color: var(--foil-border); background: var(--foil-bg); }
+.gv-mini-card.foil::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,215,0,0.18) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 3s infinite linear;
+  pointer-events: none;
+}
+.gv-rep-dot {
+  position: absolute; top: 2px; right: 2px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #e8751a; display: none;
+}
+.status-repeated .gv-rep-dot { display: block; }
+
+/* gv mobile → consolidado en el bloque @media principal */
+
+/* ─── REPEATED VIEW ─── */
+#repeated-view { display: none; }
+
+.rep-header-bar {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.rep-hero-chip {
+  padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg2); font-size: 13px;
+}
+.rep-hero-chip strong { font-size: 22px; display: block; line-height: 1.1; }
+.rep-hero-chip.orange { border-color: var(--repeated-border); background: var(--repeated-bg); color: #e8751a; }
+.rep-hero-chip.blue { border-color: var(--blue-chip-border); background: var(--blue-chip-bg); color: var(--blue-chip-text); }
+
+.rep-team-block {
+  margin-bottom: 14px; border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+}
+.rep-team-header {
+  padding: 9px 14px; display: flex; align-items: center; gap: 8px;
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+}
+.rep-team-name { font-size: 13px; font-weight: 700; flex: 1; }
+.rep-group-tag { font-size: 10px; font-weight: 700; }
+.rep-count-badge {
+  font-size: 10px; padding: 2px 8px; border-radius: 12px;
+  background: #2d1500; color: #e8751a; font-weight: 700; white-space: nowrap;
+}
+.rep-sticker-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; }
+.rep-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; background: var(--bg4);
+  border: 1px solid var(--repeated-border); border-radius: 20px;
+  font-size: 11px; cursor: pointer; transition: all var(--tr);
+}
+.rep-chip:hover { background: var(--repeated-bg); }
+.rep-chip-id { font-weight: 700; font-family: monospace; color: var(--text2); }
+.rep-chip-name { color: var(--text); }
+.rep-chip-qty {
+  background: #e8751a; color: #fff;
+  font-size: 10px; font-weight: 800; border-radius: 10px; padding: 1px 5px;
+}
+.rep-empty {
+  text-align: center; padding: 60px 20px; color: var(--text2);
+}
+.rep-empty-icon { font-size: 44px; margin-bottom: 12px; }
+
+/* dashboard mobile → consolidado en el bloque @media principal */
+
+/* ─── ALBUM COMPLETE CELEBRATION ─── */
+.album-complete-banner {
+  position: relative; overflow: hidden;
+  margin-bottom: 20px;
+  padding: 28px 32px;
+  border-radius: var(--radius);
+  border: 2px solid #ffd700;
+  background: linear-gradient(135deg, #1a1200, #2e2000, #1a1200);
+  box-shadow: 0 0 40px rgba(255,215,0,0.4), inset 0 0 60px rgba(255,215,0,0.06);
+  text-align: center;
+}
+.album-complete-banner::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 15%, rgba(255,215,0,0.12) 35%,
+    rgba(255,255,140,0.25) 50%, rgba(255,215,0,0.12) 65%, transparent 85%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2.5s infinite linear;
+}
+.album-complete-banner > * { position: relative; z-index: 1; }
+.acb-trophy { font-size: 64px; display: block; margin-bottom: 10px;
+  animation: trophy-pulse 2s ease-in-out infinite; }
+.acb-title {
+  font-size: 26px; font-weight: 900; color: #ffd700;
+  text-shadow: 0 0 20px rgba(255,215,0,0.6);
+  letter-spacing: 0.02em; margin-bottom: 6px;
+}
+.acb-sub { font-size: 14px; color: rgba(255,215,0,0.75); margin-bottom: 16px; }
+.acb-stats {
+  display: inline-flex; gap: 24px; flex-wrap: wrap; justify-content: center;
+  font-size: 13px; color: rgba(255,215,0,0.8);
+}
+.acb-stat strong { color: #ffd700; font-size: 18px; display: block; font-weight: 800; }
+
+[data-theme="light"] .album-complete-banner {
+  background: linear-gradient(135deg, #fffae0, #fff5b0, #fffae0);
+  border-color: #c9a000;
+  box-shadow: 0 0 40px rgba(201,160,0,0.3);
+}
+[data-theme="light"] .acb-title { color: #7a5900; text-shadow: none; }
+[data-theme="light"] .acb-sub { color: #a07800; }
+[data-theme="light"] .acb-stats { color: #a07800; }
+[data-theme="light"] .acb-stat strong { color: #7a5900; }
+
+/* ─── SIDEBAR CSV SECTION ─── */
+.sidebar-csv-section {
+  display: none; /* solo móvil */
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 10px 16px;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+.sidebar-csv-title {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--text2); padding: 0 2px;
+}
+.sidebar-csv-btn {
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg4);
+  color: var(--text2); font-size: 13px; font-weight: 600;
+  cursor: pointer; width: 100%; text-align: center;
+  transition: all var(--tr); -webkit-tap-highlight-color: transparent;
+}
+.sidebar-csv-btn:active { opacity: 0.7; }
+
+/* Mostrar en móvil, ocultar en desktop */
+@media (max-width: 680px) {
+  .sidebar-csv-section { display: flex; }
+  #sidebar { display: flex; flex-direction: column; }
+  /* El contenido del sidebar crece para empujar CSV al fondo */
+  #sidebar > *:not(.sidebar-csv-section) { flex-shrink: 0; }
+  #sidebar > .sidebar-section:last-of-type { flex: 1; }
+}
+
+/* ─── MOBILE FILTER BAR (solo visible en móvil via media query) ─── */
+#mobile-filters { display: none; }  /* hidden on desktop */
+
+/* ─── BOTTOM NAV (solo visible en móvil via media query) ─── */
+#bottom-nav {
+  display: none;  /* hidden on desktop, flex on mobile */
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--bnav-h, 58px);
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  z-index: 300;
+  /* iOS safe area */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bnav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+  background: none; border: none; cursor: pointer;
+  color: var(--text2); font-size: 10px; font-weight: 600;
+  padding: 6px 4px;
+  transition: color var(--tr);
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+}
+.bnav-btn .bnav-icon { font-size: 20px; line-height: 1; }
+.bnav-btn.active { color: #58a6ff; }
+.bnav-btn.active::before {
+  content: '';
+  position: absolute; top: 0; left: 20%; right: 20%;
+  height: 2px; background: #58a6ff; border-radius: 0 0 2px 2px;
+}
+.bnav-btn:active { opacity: 0.7; }
+.bnav-rep-badge {
+  position: absolute; top: 4px; right: calc(50% - 18px);
+  background: #e8751a; color: #fff;
+  font-size: 9px; font-weight: 800; border-radius: 8px;
+  padding: 1px 4px; min-width: 14px; text-align: center;
+  line-height: 1.4;
+}
+[data-theme="light"] #bottom-nav { background: #fff; border-color: #d0d7de; }
+[data-theme="light"] .bnav-btn.active { color: #0969da; }
+[data-theme="light"] .bnav-btn.active::before { background: #0969da; }
+
+/* ─── REPORT MODAL ─── */
+.report-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.72); z-index: 800;
+  align-items: center; justify-content: center; padding: 16px;
+}
+.report-modal.open { display: flex; }
+
+.report-box {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); width: min(700px, 100%);
+  max-height: 85vh; display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  animation: modal-in 0.18s ease;
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+
+.report-box-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.report-box-title { font-size: 14px; font-weight: 700; flex: 1; }
+.report-tab {
+  padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--bg4); color: var(--text2);
+  cursor: pointer; transition: all var(--tr);
+}
+.report-tab:hover { border-color: var(--text2); color: var(--text); }
+.report-tab.active { background: var(--bg4); border-color: #58a6ff; color: #58a6ff; }
+.report-close {
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+  background: none; color: var(--text2); cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--tr);
+}
+.report-close:hover { border-color: #f85149; color: #f85149; }
+
+.report-box-body {
+  flex: 1; overflow-y: auto; padding: 14px 18px;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
+.report-textarea {
+  width: 100%; min-height: 380px;
+  font-family: 'Menlo', 'Consolas', 'Monaco', monospace;
+  font-size: 12px; line-height: 1.6;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px; resize: vertical; outline: none;
+  transition: border-color var(--tr);
+}
+.report-textarea:focus { border-color: #58a6ff; }
+[data-theme="light"] .report-textarea { background: #f6f8fa; }
+
+.report-box-footer {
+  display: flex; gap: 8px; padding: 12px 18px;
+  border-top: 1px solid var(--border); flex-shrink: 0;
+}
+.report-copy-btn {
+  flex: 1; padding: 8px; border-radius: 7px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--owned-border); background: var(--owned-bg);
+  color: var(--chip-owned-text); cursor: pointer; transition: all var(--tr);
+}
+.report-copy-btn:hover { opacity: 0.85; }
+.report-share-btn {
+  padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--bg4);
+  color: var(--text2); cursor: pointer; transition: all var(--tr);
+  display: none;
+}
+.report-share-btn:hover { border-color: var(--text2); color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="stats-bar">
+  <button id="hamburger" onclick="toggleSidebar()">☰</button>
+  <h1>⚽ Panini WC26</h1>
+  <div class="stat-chip total">Total: <strong id="s-total">980</strong></div>
+  <div class="stat-chip owned">Coleccionadas: <strong id="s-owned">0</strong></div>
+  <div class="stat-chip missing">Faltantes: <strong id="s-missing">980</strong></div>
+  <div class="stat-chip dup">Repetidas: <strong id="s-dup">0</strong></div>
+  <div class="progress-wrap" title="Progreso del álbum">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+  <div class="header-controls">
+    <div id="csv-status" class="disconnected" onclick="connectCSV()" title="Conectar archivo CSV para guardado automático">
+      <span class="dot"></span><span id="csv-status-text">Conectar CSV</span>
+    </div>
+    <span id="save-indicator">💾 Guardado</span>
+    <input type="text" id="search-input" placeholder="Buscar ficha o equipo…" autocomplete="off">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">Todas</button>
+    <button class="filter-btn" data-filter="missing" onclick="setFilter('missing')">Faltantes</button>
+    <button class="filter-btn" data-filter="repeated" onclick="setFilter('repeated')">Repetidas</button>
+    <button class="csv-btn" onclick="exportCSV()">⬇ Exportar</button>
+    <label class="csv-btn import-btn" title="Importar CSV">
+      ⬆ Importar
+      <input type="file" accept=".csv" id="csv-import-input" style="display:none" onchange="importCSV(this)">
+    </label>
+    <button class="csv-btn" onclick="showReport('repeated')" title="Reporte de láminas repetidas">🔁 Repetidas</button>
+    <button class="csv-btn" onclick="showReport('missing')"  title="Reporte de láminas faltantes">📋 Faltantes</button>
+    <button id="theme-btn" onclick="toggleTheme()" title="Cambiar tema" style="
+      background:none; border:1px solid var(--border); border-radius:6px;
+      color:var(--text2); padding:5px 8px; cursor:pointer; font-size:15px;
+      line-height:1; transition:all var(--tr);">🌙</button>
+  </div>
+</header>
+
+<!-- REPORT MODAL -->
+<div class="report-modal" id="report-modal" onclick="if(event.target===this)closeReport()">
+  <div class="report-box">
+    <div class="report-box-header">
+      <span class="report-box-title" id="report-title">Reporte</span>
+      <button class="report-tab active" id="tab-repeated" onclick="switchReportTab('repeated')">🔁 Repetidas</button>
+      <button class="report-tab"        id="tab-missing"  onclick="switchReportTab('missing')">📋 Faltantes</button>
+      <button class="report-close" onclick="closeReport()">✕</button>
+    </div>
+    <div class="report-box-body">
+      <textarea class="report-textarea" id="report-textarea" readonly spellcheck="false"></textarea>
+    </div>
+    <div class="report-box-footer">
+      <button class="report-copy-btn" onclick="copyReport()">📋 Copiar al portapapeles</button>
+      <button class="report-share-btn" id="report-share-btn" onclick="shareReport()">⬆ Compartir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE FILTER BAR (shown only in mobile grid view) -->
+<div id="mobile-filters">
+  <button class="filter-btn active" data-filter="all"      onclick="setFilter('all')">Todas</button>
+  <button class="filter-btn"        data-filter="missing"  onclick="setFilter('missing')">Faltantes</button>
+  <button class="filter-btn"        data-filter="repeated" onclick="setFilter('repeated')">Repetidas</button>
+</div>
+
+<!-- MAIN -->
+<div id="main-layout">
+  <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <nav id="sidebar"></nav>
+  <main id="content">
+    <div id="team-header">
+      <span class="team-code-badge" id="th-code"></span>
+      <h2 id="team-title" style="flex:1"></h2>
+      <span class="group-badge" id="th-group"></span>
+      <div class="team-mini-stats">
+        <div>Coleccionadas: <strong id="th-owned">0</strong>/20</div>
+        <div>Faltantes: <strong id="th-missing">20</strong></div>
+      </div>
+    </div>
+    <div id="sticker-grid"></div>
+    <div id="empty-state">
+      <div class="empty-icon">🔍</div>
+      <div>No hay fichas que coincidan con los filtros actuales.</div>
+    </div>
+    <div id="dashboard-view"></div>
+    <div id="groups-view"></div>
+    <div id="repeated-view"></div>
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════════════════
+
+const GROUPS = {
+  A: { color: '#e74c3c', label: 'Grupo A', teams: [
+    { code: 'MEX', nameEs: 'México' },
+    { code: 'RSA', nameEs: 'Sudáfrica' },
+    { code: 'KOR', nameEs: 'Corea del Sur' },
+    { code: 'CZE', nameEs: 'Chequia' },
+  ]},
+  B: { color: '#e67e22', label: 'Grupo B', teams: [
+    { code: 'CAN', nameEs: 'Canadá' },
+    { code: 'BIH', nameEs: 'Bosnia y Herzegovina' },
+    { code: 'QAT', nameEs: 'Catar' },
+    { code: 'SUI', nameEs: 'Suiza' },
+  ]},
+  C: { color: '#d4ac0d', label: 'Grupo C', teams: [
+    { code: 'BRA', nameEs: 'Brasil' },
+    { code: 'MAR', nameEs: 'Marruecos' },
+    { code: 'HAI', nameEs: 'Haití' },
+    { code: 'SCO', nameEs: 'Escocia' },
+  ]},
+  D: { color: '#27ae60', label: 'Grupo D', teams: [
+    { code: 'USA', nameEs: 'USA' },
+    { code: 'PAR', nameEs: 'Paraguay' },
+    { code: 'AUS', nameEs: 'Australia' },
+    { code: 'TUR', nameEs: 'Turquía' },
+  ]},
+  E: { color: '#16a085', label: 'Grupo E', teams: [
+    { code: 'GER', nameEs: 'Alemania' },
+    { code: 'CUW', nameEs: 'Curazao' },
+    { code: 'CIV', nameEs: 'Costa de Marfil' },
+    { code: 'ECU', nameEs: 'Ecuador' },
+  ]},
+  F: { color: '#2980b9', label: 'Grupo F', teams: [
+    { code: 'NED', nameEs: 'Países Bajos' },
+    { code: 'JPN', nameEs: 'Japón' },
+    { code: 'SWE', nameEs: 'Suecia' },
+    { code: 'TUN', nameEs: 'Túnez' },
+  ]},
+  G: { color: '#8e44ad', label: 'Grupo G', teams: [
+    { code: 'BEL', nameEs: 'Bélgica' },
+    { code: 'EGY', nameEs: 'Egipto' },
+    { code: 'IRN', nameEs: 'Irán' },
+    { code: 'NZL', nameEs: 'Nueva Zelanda' },
+  ]},
+  H: { color: '#d81b60', label: 'Grupo H', teams: [
+    { code: 'ESP', nameEs: 'España' },
+    { code: 'CPV', nameEs: 'Cabo Verde' },
+    { code: 'SAU', nameEs: 'Arabia Saudita' },
+    { code: 'URU', nameEs: 'Uruguay' },
+  ]},
+  I: { color: '#00acc1', label: 'Grupo I', teams: [
+    { code: 'FRA', nameEs: 'Francia' },
+    { code: 'SEN', nameEs: 'Senegal' },
+    { code: 'IRQ', nameEs: 'Irak' },
+    { code: 'NOR', nameEs: 'Noruega' },
+  ]},
+  J: { color: '#7cb342', label: 'Grupo J', teams: [
+    { code: 'ARG', nameEs: 'Argentina' },
+    { code: 'ALG', nameEs: 'Argelia' },
+    { code: 'AUT', nameEs: 'Austria' },
+    { code: 'JOR', nameEs: 'Jordania' },
+  ]},
+  K: { color: '#e64a19', label: 'Grupo K', teams: [
+    { code: 'POR', nameEs: 'Portugal' },
+    { code: 'COD', nameEs: 'RD Congo' },
+    { code: 'UZB', nameEs: 'Uzbekistán' },
+    { code: 'COL', nameEs: 'Colombia' },
+  ]},
+  L: { color: '#546e7a', label: 'Grupo L', teams: [
+    { code: 'ENG', nameEs: 'Inglaterra' },
+    { code: 'CRO', nameEs: 'Croacia' },
+    { code: 'GHA', nameEs: 'Ghana' },
+    { code: 'PAN', nameEs: 'Panamá' },
+  ]},
+};
+
+const PLAYERS = {
+  MEX: ['G. Ochoa','E. Álvarez','H. Lozano','R. Jiménez','S. Giménez','A. Vega','O. Pineda','C. Montes','J. Sánchez','J. Gallardo','K. Álvarez','R. Alvarado','H. Moreno','J. Vásquez','L. Romo','R. Pizarro','Jugador 17','Jugador 18'],
+  RSA: ['R. Williams','T. Zwane','P. Lakay','T. Terblanche','S. Baloyi','G. Mothwa','L. Ntuli','E. Rayners','B. Hlongwane','L. de Reuck','D. Mobbie','A. Mokoena','Y. Tau','K. Dolly','B. Foster','S. Modiba','Jugador 17','Jugador 18'],
+  KOR: ['S. Kim','S. Son','H. Lee','J. Hwang','G. Hwang','Y. Cho','J. Kim','W. Kim','K. Lee','B. Kim','C. Kim','M. Na','Y. Jung','J. Seol','J. Park','H. Han','Jugador 17','Jugador 18'],
+  CZE: ['J. Staněk','T. Souček','P. Schick','A. Hlozek','P. Chytil','M. Provod','V. Coufal','T. Dočkal','L. Krejčí','T. Vlček','D. Jurasek','M. Barák','A. Červený','J. Havel','O. Lingr','O. Bah','Jugador 17','Jugador 18'],
+  CAN: ['A. Davies','J. David','C. Larin','S. Eustáquio','M. Borjan','A. Johnston','K. Miller','R. Laryea','L. Millar','S. Adekugbe','J. Buchanan','D. Cornelius','T. Wanyama','M. Henry','J. Hoilett','I. Kone','Jugador 17','Jugador 18'],
+  BIH: ['E. Džeko','M. Pjanić','S. Kolašinac','S. Pjanić','H. Rahimić','A. Hadžić','E. Zahirović','V. Barišić','D. Šunjić','L. Šunjić','N. Bilbija','A. Hodžić','A. Čolić','B. Ćosić','H. Muharemović','E. Alić','Jugador 17','Jugador 18'],
+  QAT: ['M. Al-Sheeb','A. Afif','A. Al-Haydos','H. Al-Haydos','A. Al-Khater','K. Boudiaf','P. Correia','B. Al-Rawi','A. Salmin','T. Al-Hamad','N. Al-Rawi','S. Ahmedov','I. Al-Ness','O. Al-Ajayi','H. Al-Gharawi','A. Al-Jassim','Jugador 17','Jugador 18'],
+  SUI: ['Y. Sommer','G. Xhaka','X. Shaqiri','B. Embolo','N. Okafor','D. Zakaria','S. Widmer','F. Schär','M. Akanji','R. Vargas','H. Seferovic','K. Rieder','A. Ndoye','Z. Steffan','D. Elvedi','T. Sohm','Jugador 17','Jugador 18'],
+  BRA: ['Alisson','Vinicius Jr.','Rodrygo','Raphinha','Endrick','B. Guimarães','Casemiro','Marquinhos','E. Militão','G. Martinelli','L. Paquetá','Pedro','Danilo','G. Arana','T. Silva','R. Araujo','Jugador 17','Jugador 18'],
+  MAR: ['Y. Bounou','A. Hakimi','H. Ziyech','S. Boufal','R. Saïss','Y. En-Nesyri','A. Ounahi','B. El Khannouss','N. Mazraoui','S. Amrabat','S. Amallah','I. El Yamiq','A. Tagnaouti','N. Aguerd','A. Sabiri','H. Dari','Jugador 17','Jugador 18'],
+  HAI: ['O. Bodeau','K. Nau','N. Guerrier','D. Deschamps','Jugador 4','Jugador 5','Jugador 6','Jugador 7','Jugador 8','Jugador 9','Jugador 10','Jugador 11','Jugador 12','Jugador 13','Jugador 14','Jugador 15','Jugador 16','Jugador 17'],
+  SCO: ['A. Gunn','A. Robertson','K. Tierney','J. McTominay','C. Adams','M. Lawrence','G. Hanley','C. McGregor','J. McGinn','R. Christie','L. Ferguson','B. McKenna','N. Patterson','M. Devlin','L. Henderson','T. Cairney','Jugador 17','Jugador 18'],
+  USA: ['M. Turner','C. Pulisic','T. Adams','W. McKennie','G. Reyna','J. Sargent','T. Weah','D. Yedlin','S. Dest','Y. Musah','R. Pepi','F. Balogun','Z. Steffen','C. Carter-Vickers','W. Zimmermann','M. Acosta','Jugador 17','Jugador 18'],
+  PAR: ['A. Silva','M. Almirón','R. Sanabria','G. Gómez','J. Alonso','F. Castro','J. Balbuena','A. Rojas','S. Arzamendia','J. Benítez','E. Fernández','A. Samudio','D. Villasanti','A. Romero','R. Alderete','C. Martínez','Jugador 17','Jugador 18'],
+  AUS: ['M. Ryan','A. Mooy','M. Leckie','M. Boyle','R. McGree','H. Souttar','A. Mabil','M. Duke','T. Deng','G. Irvine','B. Tilio','K. Nisbet','C. Goodwin','J. Powell','L. Raso','A. Rowles','Jugador 17','Jugador 18'],
+  TUR: ['A. Günok','H. Çalhanoğlu','A. Yılmaz','B. Yılmaz','O. Kabak','M. Soyuncu','K. Akturkoglu','S. Onder','K. Calhanoglu','F. Yazici','Y. Yilmaz','I. Demiral','Z. Celik','M. Meras','O. Aydin','A. Unal','Jugador 17','Jugador 18'],
+  GER: ['M. Neuer','J. Kimmich','F. Wirtz','J. Musiala','L. Sané','K. Havertz','I. Gündogan','L. Goretzka','N. Süle','A. Rüdiger','S. Gnabry','C. Führich','D. Raum','T. Müller','M. ter Stegen','G. Mittelstädt','Jugador 17','Jugador 18'],
+  CUW: ['L. Fer','G. Bacuna','J. Daal','T. Bacuna','Jugador 4','Jugador 5','Jugador 6','Jugador 7','Jugador 8','Jugador 9','Jugador 10','Jugador 11','Jugador 12','Jugador 13','Jugador 14','Jugador 15','Jugador 16','Jugador 17'],
+  CIV: ['S. Fofana','N. Pépé','K. Zaha','S. Haller','W. Sangare','E. Gradel','M. Bamba','C. Deli','B. Kouyaté','W. Bailly','A. Doumbia','M. Sangaré','A. Fofana','F. Diabaté','G. Ouattara','J. Ié','Jugador 17','Jugador 18'],
+  ECU: ['H. Domínguez','E. Valencia','M. Caicedo','A. Plata','P. Ibáñez','J. Ibarra','A. Preciado','P. Estupiñán','J. Arboleda','X. Arreaga','G. Castillo','S. Mendez','D. Palacios','J. Cifuentes','J. Ayoví','C. Gruezo','Jugador 17','Jugador 18'],
+  NED: ['V. van Dijk','F. de Jong','C. Gakpo','X. Simons','T. Reijnders','N. Aké','D. Dumfries','D. Malen','N. Lang','D. Blind','M. de Roon','T. Timber','J. Verbruggen','B. Frimpong','W. Weghorst','D. van de Beek','Jugador 17','Jugador 18'],
+  JPN: ['S. Gonda','T. Minamino','W. Endo','T. Tomiyasu','D. Kamada','J. Ito','M. Yoshida','H. Sakai','Y. Osako','G. Shibasaki','K. Mitoma','R. Doan','H. Morita','T. Asano','K. Ueda','A. Tanaka','Jugador 17','Jugador 18'],
+  SWE: ['R. Olsen','Z. Ibrahimovic','V. Gyökeres','D. Kulusevski','A. Isak','E. Forsberg','S. Larsson','C. Danielson','M. Lustig','V. Lindelöf','K. Krafth','R. Bengtsson','J. Elanga','A. Gudmundsson','P. Ekdal','J. Olsson','Jugador 17','Jugador 18'],
+  TUN: ['A. Ben Mustapha','W. Khazri','H. Msakni','Y. Msakni','E. Ben Slimane','K. Laïdouni','M. Talbi','D. Ben Romdhane','N. Sliti','M. Drager','O. Abdallah','A. Abdi','I. Jebali','R. Chaalali','H. Ifa','Y. Meriah','Jugador 17','Jugador 18'],
+  BEL: ['T. Courtois','K. De Bruyne','R. Lukaku','L. Openda','L. Trossard','A. Theate','A. Onana','J. Vertonghen','T. Alderweireld','J. Doku','N. De Ketelaere','Y. Carrasco','M. Faes','T. Castagne','A. Origi','K. Casteels','Jugador 17','Jugador 18'],
+  EGY: ['M. El-Shenawy','M. Salah','O. El-Sheikh','T. Hazem','A. El-Sayed','M. Hamed','A. Hegazy','O. Kamal','M. El-Neny','K. Afsha','R. Mika','A. Mostafa','S. Bekhit','A. Ramadan','Z. El-Gamal','T. Sobhy','Jugador 17','Jugador 18'],
+  IRN: ['A. Beiranvand','S. Azmoun','M. Taremi','A. Jahanbakhsh','S. Gholizadeh','M. Pouraliganji','R. Rezaeian','S. Hosseini','A. Hajsafi','S. Ebrahimi','A. Cheshmi','M. Noorafkan','V. Amiri','K. Ansarifard','A. Karimi','H. Shajari','Jugador 17','Jugador 18'],
+  NZL: ['S. Narte','C. Wood','M. McGlinchey','N. Cacace','B. Rufer','R. De Vries','M. Garbett','K. Read','A. Waine','C. Payne','L. Ferretti','J. Bell','B. Old','D. Thomas','L. Thomas','N. Elcock','Jugador 17','Jugador 18'],
+  ESP: ['U. Simón','Pedri','Gavi','L. Yamal','N. Williams','Rodri','D. Olmo','M. Merino','J. Alba','A. Laporte','A. Balde','A. Morata','M. Asensio','F. Torres','A. Ansu Fati','Nacho','Jugador 17','Jugador 18'],
+  CPV: ['V. Andrade','Garry Rodrigues','D. Tavares','Jugador 3','Jugador 4','Jugador 5','Jugador 6','Jugador 7','Jugador 8','Jugador 9','Jugador 10','Jugador 11','Jugador 12','Jugador 13','Jugador 14','Jugador 15','Jugador 16','Jugador 17'],
+  SAU: ['M. Al-Owais','S. Al-Dawsari','F. Al-Buraikan','S. Al-Shahrani','A. Al-Amri','A. Al-Bulayhi','M. Al-Burayk','H. Al-Tambakti','A. Al-Malki','Y. Al-Shahrani','A. Kanno','M. Al-Khaibari','N. Al-Aqidi','A. Ghareeb','S. Al-Ghannam','H. Bahebri','Jugador 17','Jugador 18'],
+  URU: ['F. Muslera','L. Suárez','E. Cavani','F. Valverde','D. Núñez','R. Bentancur','R. Araújo','J.M. Giménez','D. Godín','F. Pellistri','M. Olivera','M. Ugarte','G. Mendez','J. Sánchez','L. Torreira','S. Rochet','Jugador 17','Jugador 18'],
+  FRA: ['M. Maignan','K. Mbappé','A. Griezmann','O. Dembélé','A. Tchouaméni','A. Rabiot','J. Koundé','T. Hernández','D. Upamecano','E. Camavinga','R. Kolo Muani','M. Thuram','K. Coman','W. Saliba','I. Konaté','B. Diallo','Jugador 17','Jugador 18'],
+  SEN: ['E. Mendy','S. Mané','K. Koulibaly','I. Gueye','I. Sarr','P.M. Sarr','C. Kouyaté','N. Mendy','B. Dieng','N. Jackson','A. Diallo','I. Ndiaye','L. Diatta','M. Ciss','K. Mbaye','B. Coulibaly','Jugador 17','Jugador 18'],
+  IRQ: ['J. Hashem','A. Al-Hamdani','Y. Al-Hamrani','A. Ridha','M. Haqi','H. Abdulwahab','A. Faeq','M. Mahdi','B. Al-Zaidi','H. Jabbar','A. Al-Zubaydi','K. Abbas','R. Saleh','A. Al-Saedi','A. Nori','M. Tariq','Jugador 17','Jugador 18'],
+  NOR: ['J. Ørjan','E. Haaland','M. Ødegaard','A. Sørloth','O. Ajer','K.A. Johansen','S. Berge','R. Elyounoussi','A. Thorsby','K. Ajer','P.A. Helland','J. Pedersen','H. Stengel','J. Larsen','I. Strand Larsen','O. Solbakken','Jugador 17','Jugador 18'],
+  ARG: ['E. Martínez','L. Messi','J. Álvarez','L. Martínez','R. De Paul','E. Fernández','A. Mac Allister','N. Tagliafico','C. Romero','N. Molina','M. Acuña','G. Pezzella','P. Dybala','Á. Di María','T. Almada','G. Simeone','Jugador 17','Jugador 18'],
+  ALG: ['R. Raïs M\'Bolhi','I. Bennacer','R. Mahrez','Y. Brahimi','A. Slimani','A. Guedioura','S. Bensebaini','M. Tahrat','R. Ait Nouri','Z. Ighil','F. Mandi','O. Djahnit','T. Maaloul','Y. Mokdad','R. Soudani','M. Sayoud','Jugador 17','Jugador 18'],
+  AUT: ['P. Pentz','M. Arnautovic','D. Alaba','M. Sabitzer','J. Laimer','K. Lainer','N. Wimmer','P. Wöber','S. Trimmel','C. Gregoritsch','P. Grillitsch','X. Schlager','C. Baumgartner','A. Daniliuc','E. Querfeld','K. Seiwald','Jugador 17','Jugador 18'],
+  JOR: ['Y. Shelbayeh','Y. Al-Naber','A. Al-Hasanat','Jugador 3','Jugador 4','Jugador 5','Jugador 6','Jugador 7','Jugador 8','Jugador 9','Jugador 10','Jugador 11','Jugador 12','Jugador 13','Jugador 14','Jugador 15','Jugador 16','Jugador 17'],
+  POR: ['D. Costa','C. Ronaldo','B. Silva','B. Fernandes','R. Dias','J. Félix','R. Leão','Vitinha','R. Neves','N. Mendes','P. Neto','G. Ramos','Otávio','P. Trincão','D. Dalot','G. Inácio','Jugador 17','Jugador 18'],
+  COD: ['J. Bolasie','Y. Bolasie','O. Tshiolola','Jugador 3','Jugador 4','Jugador 5','Jugador 6','Jugador 7','Jugador 8','Jugador 9','Jugador 10','Jugador 11','Jugador 12','Jugador 13','Jugador 14','Jugador 15','Jugador 16','Jugador 17'],
+  UZB: ['J. Fayzullaev','S. Shomurodov','O. Zubenko','Jugador 3','Jugador 4','Jugador 5','Jugador 6','Jugador 7','Jugador 8','Jugador 9','Jugador 10','Jugador 11','Jugador 12','Jugador 13','Jugador 14','Jugador 15','Jugador 16','Jugador 17'],
+  COL: ['D. Ospina','L. Díaz','J. Rodríguez','F. Arias','M. Uribe','D. Vergara','Y. Mina','S. Medina','W. Cuesta','D. Muñoz','R. Sinisterra','J. Córdoba','M. Ríos','J. Castilla','H. Lerma','K. Castaño','Jugador 17','Jugador 18'],
+  ENG: ['J. Pickford','H. Kane','J. Bellingham','B. Saka','M. Rashford','P. Foden','D. Rice','T. Alexander-Arnold','J. Grealish','K. Walker','J. Stones','L. Shaw','K. Phillips','M. Mount','A. Trippier','C. Palmer','Jugador 17','Jugador 18'],
+  CRO: ['D. Livaković','L. Modrić','M. Kovačić','I. Perišić','M. Brozović','D. Lovren','J. Juranović','M. Pašalić','B. Petković','A. Budimir','N. Majer','M. Sučić','L. Ivanušec','M. Vida','A. Kramarić','T. Sutalo','Jugador 17','Jugador 18'],
+  GHA: ['R. Ofori','T. Partey','J. Ayew','A. Ayew','M. Kudus','D. Amartey','A. Schär','A. Frimpong','A. Fatawu','A. Mensah','K. Bello','J. Paintsil','S. Salisu','A. Kyereh','O. Andersen','A. Wakaso','Jugador 17','Jugador 18'],
+  PAN: ['L. Mejía','R. Torres','Jugador 2','Jugador 3','Jugador 4','Jugador 5','Jugador 6','Jugador 7','Jugador 8','Jugador 9','Jugador 10','Jugador 11','Jugador 12','Jugador 13','Jugador 14','Jugador 15','Jugador 16','Jugador 17'],
+};
+
+// Fuente verificada: checklistinsider.com + cartophilic-info-exch.blogspot.com
+// 20 fichas foil numeradas FWC00–FWC19
+const SPECIALS = [
+  // ── Introducción (FWC00–FWC08) ──
+  { id:'FWC00', type:'INTRO_FOIL', desc:'We Are Panini' },
+  { id:'FWC01', type:'INTRO_FOIL', desc:'Official Emblem (1)' },
+  { id:'FWC02', type:'INTRO_FOIL', desc:'Official Emblem (2)' },
+  { id:'FWC03', type:'INTRO_FOIL', desc:'Official Mascots' },
+  { id:'FWC04', type:'INTRO_FOIL', desc:'Official Slogan' },
+  { id:'FWC05', type:'INTRO_FOIL', desc:'Official Ball' },
+  { id:'FWC06', type:'INTRO_FOIL', desc:'Host Countries & Cities - Canadá' },
+  { id:'FWC07', type:'INTRO_FOIL', desc:'Host Countries & Cities - México' },
+  { id:'FWC08', type:'INTRO_FOIL', desc:'Host Countries & Cities - USA' },
+  // ── Historia del Mundial (FWC09–FWC19) ──
+  { id:'FWC09', type:'WC_HISTORY', desc:'Italia 1934 - Historia del Mundial' },
+  { id:'FWC10', type:'WC_HISTORY', desc:'Uruguay 1950 - Historia del Mundial' },
+  { id:'FWC11', type:'WC_HISTORY', desc:'Alemania Occ. 1954 - Historia del Mundial' },
+  { id:'FWC12', type:'WC_HISTORY', desc:'Brasil 1962 - Historia del Mundial' },
+  { id:'FWC13', type:'WC_HISTORY', desc:'Alemania Occ. 1974 - Historia del Mundial' },
+  { id:'FWC14', type:'WC_HISTORY', desc:'Argentina 1986 - Historia del Mundial' },
+  { id:'FWC15', type:'WC_HISTORY', desc:'Brasil 1994 - Historia del Mundial' },
+  { id:'FWC16', type:'WC_HISTORY', desc:'Brasil 2002 - Historia del Mundial' },
+  { id:'FWC17', type:'WC_HISTORY', desc:'Italia 2006 - Historia del Mundial' },
+  { id:'FWC18', type:'WC_HISTORY', desc:'Alemania 2014 - Historia del Mundial' },
+  { id:'FWC19', type:'WC_HISTORY', desc:'Argentina 2022 - Historia del Mundial' },
+];
+
+// Build DB once
+function buildStickerDB() {
+  const db = [];
+  // Specials (20)
+  SPECIALS.forEach(s => db.push({
+    id: s.id, teamCode: 'SPECIAL', teamName: 'Especiales',
+    group: 'ESPECIAL', type: s.type, desc: s.desc
+  }));
+  // Teams (48 × 20 = 960)
+  // Estructura por equipo:
+  //   XX1        → Escudo (BADGE_FOIL)
+  //   XX2–XX12   → Jugadores 1–11
+  //   XX13       → Foto Equipo (TEAM_PHOTO)
+  //   XX14–XX20  → Jugadores 12–18
+  Object.entries(GROUPS).forEach(([g, gData]) => {
+    gData.teams.forEach(team => {
+      const base = { teamCode: team.code, teamName: team.nameEs, group: g };
+      const players = PLAYERS[team.code] || [];
+
+      // 1: Escudo foil
+      db.push({ ...base, id: `${team.code}1`, type: 'BADGE_FOIL', desc: `Escudo ${team.nameEs}` });
+
+      // 2–12: Jugadores 1–11
+      for (let i = 0; i < 11; i++) {
+        db.push({ ...base, id: `${team.code}${i + 2}`, type: 'PLAYER', desc: players[i] || `Jugador ${i + 1}` });
+      }
+
+      // 13: Foto del equipo
+      db.push({ ...base, id: `${team.code}13`, type: 'TEAM_PHOTO', desc: `Foto Equipo ${team.nameEs}` });
+
+      // 14–20: Jugadores 12–18
+      for (let i = 11; i < 18; i++) {
+        db.push({ ...base, id: `${team.code}${i + 3}`, type: 'PLAYER', desc: players[i] || `Jugador ${i + 1}` });
+      }
+    });
+  });
+  return db;
+}
+
+const STICKER_DB = buildStickerDB();
+console.assert(STICKER_DB.length === 980, `DB tiene ${STICKER_DB.length} fichas, esperado 980`);
+
+// Quick lookup map
+const DB_MAP = {};
+STICKER_DB.forEach(s => { DB_MAP[s.id] = s; });
+
+// Group lookup
+const TEAM_GROUP = {};
+Object.entries(GROUPS).forEach(([g, gData]) => {
+  gData.teams.forEach(t => { TEAM_GROUP[t.code] = g; });
+});
+
+// ═══════════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════════
+
+const STORAGE_KEY = 'panini-wc2026-v1';
+
+const state = {
+  stickers: {},
+  activeTeam: 'SPECIAL',
+  filter: 'all',
+  searchQuery: '',
+};
+
+function initStickers() {
+  const saved = (() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+  })();
+  STICKER_DB.forEach(s => {
+    state.stickers[s.id] = saved[s.id] || { status: 'missing', qty: 0 };
+  });
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stickers)); } catch {}
+  autoSaveCSV();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  STICKER INTERACTION
+// ═══════════════════════════════════════════════════════════════════
+
+function cycleStatus(id) {
+  const s = state.stickers[id];
+  if (s.status === 'missing')  { s.status = 'owned';    s.qty = 1; }
+  else if (s.status === 'owned')    { s.status = 'repeated'; s.qty = 2; }
+  else                              { s.status = 'missing';  s.qty = 0; }
+  saveState();
+  refreshCard(id);
+  updateStatsBar();
+  updateTeamHeader();
+  updateSidebarProgress(DB_MAP[id]?.teamCode || state.activeTeam);
+  updateRepBadge();
+  if (state.activeTeam === 'DASHBOARD')   renderDashboard();
+  if (state.activeTeam === 'GROUPS_VIEW') refreshGroupsView(DB_MAP[id]?.teamCode);
+  if (state.activeTeam === 'REPEATED')    renderRepeated();
+}
+
+function adjustQty(id, delta) {
+  const s = state.stickers[id];
+  if (s.status !== 'repeated') return;
+  s.qty = Math.max(2, (s.qty || 2) + delta);
+  saveState();
+  refreshCard(id);
+  updateStatsBar();
+  updateRepBadge();
+}
+
+function updateRepBadge() {
+  const count = Object.values(state.stickers).filter(s => s.status === 'repeated').length;
+  // Sidebar badge
+  const el = document.getElementById('nav-rep-badge');
+  if (el) el.textContent = count || '0';
+  // Bottom nav badge
+  const bnav = document.getElementById('bnav-rep-badge');
+  if (bnav) {
+    bnav.textContent = count;
+    bnav.style.display = count > 0 ? 'block' : 'none';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  ICONS
+// ═══════════════════════════════════════════════════════════════════
+
+const TYPE_ICON = {
+  BADGE_FOIL: '🛡️',
+  TEAM_PHOTO: '📸',
+  PLAYER:     '⚽',
+  INTRO_FOIL: '✨',
+  WC_HISTORY: '🏆',
+};
+const TYPE_LABEL = {
+  BADGE_FOIL: 'Escudo (Foil)',
+  TEAM_PHOTO: 'Foto Equipo',
+  PLAYER:     'Jugador',
+  INTRO_FOIL: 'Introducción (Foil)',
+  WC_HISTORY: 'Historia del Mundial',
+};
+
+// ═══════════════════════════════════════════════════════════════════
+//  RENDER SIDEBAR
+// ═══════════════════════════════════════════════════════════════════
+
+function renderSidebar() {
+  const nav = document.getElementById('sidebar');
+  let html = '';
+
+  // Dashboard & Repeated nav pills
+  html += `<div class="sidebar-nav-pill ${state.activeTeam === 'DASHBOARD' ? 'active' : ''}" onclick="navigateTo('DASHBOARD')" id="nav-DASHBOARD">
+    <span class="pill-icon">📊</span> Dashboard
+  </div>`;
+  html += `<div class="sidebar-nav-pill ${state.activeTeam === 'GROUPS_VIEW' ? 'active' : ''}" onclick="navigateTo('GROUPS_VIEW')" id="nav-GROUPS_VIEW">
+    <span class="pill-icon">🌍</span> Por Grupos
+  </div>`;
+  html += `<div class="sidebar-nav-pill ${state.activeTeam === 'REPEATED' ? 'active' : ''}" onclick="navigateTo('REPEATED')" id="nav-REPEATED">
+    <span class="pill-icon">🔄</span> Repetidas
+    <span class="pill-badge" id="nav-rep-badge">0</span>
+  </div>`;
+
+  // Special
+  html += `<div class="sidebar-special ${state.activeTeam === 'SPECIAL' ? 'active' : ''}" onclick="navigateTo('SPECIAL')" id="nav-SPECIAL">
+    ✨ Especiales <span class="team-progress" id="sp-SPECIAL"></span>
+  </div>`;
+
+  // Groups
+  Object.entries(GROUPS).forEach(([g, gData]) => {
+    html += `<div class="sidebar-section" id="grp-sec-${g}">
+      <div class="sidebar-group-header" style="color:${gData.color}" onclick="toggleGroup('${g}')">
+        ${gData.label} <span class="chevron">▾</span>
+      </div>
+      <ul class="sidebar-team-list">`;
+    gData.teams.forEach(team => {
+      html += `<li data-team="${team.code}" id="nav-${team.code}" onclick="navigateTo('${team.code}')">
+        ${team.nameEs} <span class="team-progress" id="sp-${team.code}"></span>
+      </li>`;
+    });
+    html += `</ul></div>`;
+  });
+
+  // CSV section at bottom — visible on mobile only (desktop has these in header)
+  html += `<div class="sidebar-csv-section">
+    <div class="sidebar-csv-title">Datos</div>
+    <button class="sidebar-csv-btn" onclick="exportCSV();toggleSidebar()">⬇ Exportar CSV</button>
+    <label class="sidebar-csv-btn">
+      ⬆ Importar CSV
+      <input type="file" accept=".csv" style="display:none" onchange="importCSV(this);toggleSidebar()">
+    </label>
+  </div>`;
+
+  nav.innerHTML = html;
+  updateAllSidebarProgress();
+}
+
+function toggleGroup(g) {
+  document.getElementById(`grp-sec-${g}`).classList.toggle('collapsed');
+}
+
+function updateSidebarProgress(teamCode) {
+  const el = document.getElementById(`sp-${teamCode}`);
+  if (!el) return;
+  if (teamCode === 'SPECIAL') {
+    const cnt = SPECIALS.filter(s => state.stickers[s.id]?.status !== 'missing').length;
+    el.textContent = `${cnt}/${SPECIALS.length}`;
+  } else {
+    const prefix = teamCode;
+    let total = 0, owned = 0;
+    STICKER_DB.forEach(s => {
+      if (s.teamCode === prefix) {
+        total++;
+        if (state.stickers[s.id]?.status !== 'missing') owned++;
+      }
+    });
+    const complete = owned === total && total > 0;
+    el.textContent = complete ? `${owned}/${total} 🏆` : `${owned}/${total}`;
+    const li = document.getElementById(`nav-${teamCode}`);
+    if (li) li.classList.toggle('team-complete', complete);
+  }
+}
+
+function updateAllSidebarProgress() {
+  updateSidebarProgress('SPECIAL');
+  Object.values(GROUPS).forEach(g => g.teams.forEach(t => updateSidebarProgress(t.code)));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  RENDER TEAM VIEW
+// ═══════════════════════════════════════════════════════════════════
+
+const SPECIAL_VIEWS = ['DASHBOARD', 'REPEATED', 'GROUPS_VIEW'];
+
+function setView(which) {
+  document.getElementById('sticker-grid').style.display    = which === 'grid'        ? '' : 'none';
+  document.getElementById('empty-state').style.display     = 'none';
+  document.getElementById('dashboard-view').style.display  = which === 'dashboard'   ? 'block' : 'none';
+  document.getElementById('groups-view').style.display     = which === 'groups'      ? 'block' : 'none';
+  document.getElementById('repeated-view').style.display   = which === 'repeated'    ? 'block' : 'none';
+  document.querySelectorAll('.filter-btn').forEach(b => b.style.visibility = which === 'grid' ? '' : 'hidden');
+}
+
+function navigateTo(teamCode) {
+  state.activeTeam = teamCode;
+  state.searchQuery = '';
+  const si = document.getElementById('search-input');
+  if (si) si.value = '';
+
+  // Sidebar active state
+  document.querySelectorAll('.sidebar-team-list li').forEach(li => li.classList.remove('active'));
+  document.querySelectorAll('.sidebar-special, .sidebar-nav-pill').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById(`nav-${teamCode}`);
+  if (navEl) navEl.classList.add('active');
+
+  // Sync bottom nav (mobile)
+  updateBottomNav(teamCode);
+
+  // Close mobile sidebar if open
+  if (window.innerWidth <= 680) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('visible');
+  }
+
+  // Show/hide mobile filter bar (only in grid views)
+  const isGrid = !SPECIAL_VIEWS.includes(teamCode);
+  const mf = document.getElementById('mobile-filters');
+  if (mf) mf.style.display = (isGrid && window.innerWidth <= 680) ? 'flex' : 'none';
+
+  if (teamCode === 'DASHBOARD')   { setView('dashboard'); renderDashboard();   updateTeamHeaderSpecial('📊', 'Dashboard', ''); return; }
+  if (teamCode === 'GROUPS_VIEW') { setView('groups');   renderGroupsView();  updateTeamHeaderSpecial('🌍', 'Por Grupos', ''); return; }
+  if (teamCode === 'REPEATED')    { setView('repeated'); renderRepeated();    updateTeamHeaderSpecial('🔄', 'Fichas Repetidas', ''); return; }
+
+  setView('grid');
+  renderTeamView();
+  applyFilter();
+}
+
+function updateBottomNav(teamCode) {
+  const views = ['DASHBOARD', 'GROUPS_VIEW', 'REPEATED'];
+  views.forEach(v => {
+    const btn = document.getElementById(`bnav-${v}`);
+    if (btn) btn.classList.toggle('active', teamCode === v);
+  });
+  // Reportes button: never "active" (it opens a modal)
+  const rep = document.getElementById('bnav-REPORTS');
+  if (rep) rep.classList.remove('active');
+  // If it's a team view, no bottom nav button is active
+  if (!views.includes(teamCode)) {
+    views.forEach(v => {
+      const btn = document.getElementById(`bnav-${v}`);
+      if (btn) btn.classList.remove('active');
+    });
+  }
+}
+
+function renderTeamView() {
+  const teamCode = state.activeTeam;
+  const isSpecial = teamCode === 'SPECIAL';
+
+  // Collect stickers for current view
+  const stickers = isSpecial
+    ? STICKER_DB.filter(s => s.teamCode === 'SPECIAL')
+    : STICKER_DB.filter(s => s.teamCode === teamCode);
+
+  // Team header
+  const g = isSpecial ? null : TEAM_GROUP[teamCode];
+  const gData = g ? GROUPS[g] : null;
+  const teamName = isSpecial ? 'Fichas Especiales' : (GROUPS[g]?.teams.find(t => t.code === teamCode)?.nameEs || teamCode);
+
+  document.getElementById('th-code').textContent = isSpecial ? '★' : teamCode;
+  document.getElementById('team-title').textContent = teamName;
+
+  const groupBadge = document.getElementById('th-group');
+  groupBadge.textContent = isSpecial ? 'Especiales' : (gData?.label || '');
+  groupBadge.style.background = isSpecial ? '#2d2500' : (gData?.color + '33' || '');
+  groupBadge.style.color = isSpecial ? '#ffd700' : (gData?.color || '');
+
+  updateTeamHeader();
+
+  // Grid
+  const grid = document.getElementById('sticker-grid');
+  grid.innerHTML = stickers.map(s => cardHTML(s)).join('');
+}
+
+function cardHTML(s) {
+  const st = state.stickers[s.id] || { status: 'missing', qty: 0 };
+  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY';
+  const classes = [
+    'sticker-card',
+    `status-${st.status}`,
+    isFoil ? 'foil' : '',
+  ].filter(Boolean).join(' ');
+
+  const dupBadge = `<div class="dup-badge">×${st.qty}</div>`;
+  const qtyCtrl = `<div class="qty-controls">
+    <button class="qty-btn" onclick="event.stopPropagation();adjustQty('${s.id}',-1)">−</button>
+    <span class="qty-val">${st.qty}</span>
+    <button class="qty-btn" onclick="event.stopPropagation();adjustQty('${s.id}',1)">+</button>
+  </div>`;
+
+  return `<div class="${classes}" data-id="${s.id}" onclick="cycleStatus('${s.id}')">
+    ${dupBadge}
+    <div class="sticker-status-dot"></div>
+    <div class="sticker-num">${s.id}</div>
+    <div class="sticker-type-icon">${TYPE_ICON[s.type] || '⚽'}</div>
+    <div class="sticker-name">${s.desc}</div>
+    ${qtyCtrl}
+  </div>`;
+}
+
+function refreshCard(id) {
+  const el = document.querySelector(`.sticker-card[data-id="${id}"]`);
+  if (!el) return;
+  const s = DB_MAP[id];
+  const st = state.stickers[id];
+  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY';
+
+  el.className = ['sticker-card', `status-${st.status}`, isFoil ? 'foil' : ''].filter(Boolean).join(' ');
+  if (state.filter !== 'all') {
+    const visible = state.filter === st.status || (state.filter === 'missing' && st.status === 'missing');
+    el.classList.toggle('hidden-card', state.filter !== 'all' && st.status !== state.filter);
+  }
+
+  const dupBadge = el.querySelector('.dup-badge');
+  if (dupBadge) dupBadge.textContent = `×${st.qty}`;
+
+  const qtyVal = el.querySelector('.qty-val');
+  if (qtyVal) qtyVal.textContent = st.qty;
+
+  checkEmptyState();
+}
+
+function updateTeamHeaderSpecial(code, title, groupText) {
+  // Limpiar siempre el estado dorado al navegar fuera de un equipo
+  const header = document.getElementById('team-header');
+  header.classList.remove('team-header-complete');
+  const titleEl = document.getElementById('team-title');
+  const trophy = titleEl.querySelector('.th-trophy');
+  if (trophy) trophy.remove();
+
+  document.getElementById('th-code').textContent = code;
+  titleEl.textContent = title;
+  const gb = document.getElementById('th-group');
+  gb.textContent = groupText;
+  gb.style.background = '';
+  gb.style.color = '';
+  document.getElementById('th-owned').textContent = '—';
+  document.getElementById('th-missing').textContent = '—';
+}
+
+function updateTeamHeader() {
+  const teamCode = state.activeTeam;
+  if (SPECIAL_VIEWS.includes(teamCode)) return;
+  const isSpecial = teamCode === 'SPECIAL';
+  const teamStickers = isSpecial
+    ? STICKER_DB.filter(s => s.teamCode === 'SPECIAL')
+    : STICKER_DB.filter(s => s.teamCode === teamCode);
+
+  let owned = 0, missing = 0;
+  teamStickers.forEach(s => {
+    const st = state.stickers[s.id];
+    if (!st || st.status === 'missing') missing++;
+    else owned++;
+  });
+  document.getElementById('th-owned').textContent = owned;
+  document.getElementById('th-missing').textContent = missing;
+
+  // Golden header when team is 100% complete
+  const header = document.getElementById('team-header');
+  const complete = owned === teamStickers.length && teamStickers.length > 0;
+  header.classList.toggle('team-header-complete', complete);
+  const titleEl = document.getElementById('team-title');
+  if (complete) {
+    if (!titleEl.querySelector('.th-trophy')) {
+      titleEl.insertAdjacentHTML('beforeend', ' <span class="th-trophy" style="font-size:18px;filter:drop-shadow(0 0 6px rgba(255,215,0,0.9));animation:trophy-pulse 2.5s ease-in-out infinite">🏆</span>');
+    }
+  } else {
+    const t = titleEl.querySelector('.th-trophy');
+    if (t) t.remove();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  STATS BAR
+// ═══════════════════════════════════════════════════════════════════
+
+function updateStatsBar() {
+  let owned = 0, missing = 0, dupTotal = 0;
+  Object.values(state.stickers).forEach(s => {
+    if (s.status === 'missing') missing++;
+    else { owned++; if (s.status === 'repeated') dupTotal += (s.qty - 1); }
+  });
+  const pct = Math.round((owned / 980) * 100);
+  document.getElementById('s-owned').textContent = owned;
+  document.getElementById('s-missing').textContent = missing;
+  document.getElementById('s-dup').textContent = dupTotal;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  updateRepBadge();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  FILTER
+// ═══════════════════════════════════════════════════════════════════
+
+function setFilter(filter) {
+  state.filter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+  applyFilter();
+}
+
+function applyFilter() {
+  const filter = state.filter;
+  const q = state.searchQuery.toLowerCase();
+  document.querySelectorAll('.sticker-card').forEach(card => {
+    const id = card.dataset.id;
+    const s = DB_MAP[id];
+    const st = state.stickers[id];
+    let show = true;
+    if (filter === 'missing')  show = st.status === 'missing';
+    if (filter === 'repeated') show = st.status === 'repeated';
+    if (q) {
+      const match = id.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+      show = show && match;
+      card.classList.toggle('search-match', match && show);
+    } else {
+      card.classList.remove('search-match');
+    }
+    card.classList.toggle('hidden-card', !show);
+  });
+  checkEmptyState();
+}
+
+function checkEmptyState() {
+  const visible = document.querySelectorAll('.sticker-card:not(.hidden-card)').length;
+  document.getElementById('empty-state').style.display = visible === 0 ? 'block' : 'none';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  SEARCH
+// ═══════════════════════════════════════════════════════════════════
+
+let searchTimeout;
+document.getElementById('search-input').addEventListener('input', e => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    state.searchQuery = e.target.value.trim();
+    // If query matches a team name exactly, navigate there
+    if (state.searchQuery.length > 1) {
+      const q = state.searchQuery.toLowerCase();
+      let foundTeam = null;
+      Object.values(GROUPS).forEach(g => {
+        g.teams.forEach(t => {
+          if (t.nameEs.toLowerCase().includes(q) || t.code.toLowerCase() === q) foundTeam = t.code;
+        });
+      });
+      if (foundTeam && foundTeam !== state.activeTeam) { navigateTo(foundTeam); return; }
+    }
+    applyFilter();
+  }, 150);
+});
+
+// ═══════════════════════════════════════════════════════════════════
+//  FILE SYSTEM ACCESS API — AUTO-SAVE A CSV LOCAL
+// ═══════════════════════════════════════════════════════════════════
+
+let csvFileHandle = null;
+let saveTimer     = null;
+let writeInFlight = false;   // mutex: true mientras hay un write async activo
+let writePending  = false;   // flag: se solicitó otro write mientras uno estaba en vuelo
+
+// ── IndexedDB: persiste el file handle entre recargas ──
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('panini-fs-v1', 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore('handles');
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = reject;
+  });
+}
+async function storeHandle(handle) {
+  try { const db = await openDB(); db.transaction('handles','readwrite').objectStore('handles').put(handle,'csv'); } catch {}
+}
+async function loadHandle() {
+  try {
+    const db = await openDB();
+    return await new Promise((res, rej) => {
+      const r = db.transaction('handles','readonly').objectStore('handles').get('csv');
+      r.onsuccess = () => res(r.result || null); r.onerror = rej;
+    });
+  } catch { return null; }
+}
+async function clearHandle() {
+  try { const db = await openDB(); db.transaction('handles','readwrite').objectStore('handles').delete('csv'); } catch {}
+}
+
+// ── Conectar / desconectar ──
+async function connectCSV() {
+  if (!window.showSaveFilePicker) {
+    showToast('Tu navegador no soporta guardado automático. Usa Chrome o Edge 86+.', 'error');
+    return;
+  }
+  // Si ya está conectado → desconectar
+  if (csvFileHandle) {
+    if (!confirm(`¿Desconectar el archivo "${csvFileHandle.name}"?`)) return;
+    csvFileHandle = null;
+    await clearHandle();
+    updateCSVStatus();
+    showToast('Archivo desconectado.', '');
+    return;
+  }
+  // Reconectar: si hay handle pendiente en IndexedDB, pedir permiso primero
+  const stored = await loadHandle();
+  if (stored) {
+    try {
+      const perm = await stored.requestPermission({ mode: 'readwrite' });
+      if (perm === 'granted') {
+        csvFileHandle = stored;
+        updateCSVStatus();
+        await writeCSVToFile();
+        showToast(`Reconectado: ${stored.name}`, 'success');
+        return;
+      }
+    } catch {}
+  }
+  // Seleccionar archivo nuevo
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: 'panini-wc2026.csv',
+      types: [{ description: 'CSV', accept: { 'text/csv': ['.csv'] } }],
+    });
+    csvFileHandle = handle;
+    await storeHandle(handle);
+    updateCSVStatus();
+    await writeCSVToFile();
+    showToast(`Guardado automático activo: ${handle.name}`, 'success');
+  } catch (err) {
+    if (err.name !== 'AbortError') showToast('Error al conectar el archivo.', 'error');
+  }
+}
+
+// ── Restaurar handle al cargar la página ──
+async function restoreFileHandle() {
+  if (!window.showSaveFilePicker) return;
+  const handle = await loadHandle();
+  if (!handle) return;
+  try {
+    const perm = await handle.queryPermission({ mode: 'readwrite' });
+    if (perm === 'granted') {
+      csvFileHandle = handle;
+      updateCSVStatus();
+      // Escribir el estado actual al archivo (por si cambió desde afuera)
+      await writeCSVToFile();
+      showToast(`CSV conectado: ${handle.name}`, 'success');
+    } else {
+      // Permiso no concedido aún — mostrar botón de reconexión
+      updateCSVStatus(handle.name, false);
+    }
+  } catch {
+    await clearHandle();
+  }
+}
+
+// ── Generar contenido CSV ──
+function generateCSVContent() {
+  const header = 'sticker_id,team_code,team_name,group,type,description,status,quantity\n';
+  const rows = STICKER_DB.map(s => {
+    const st = state.stickers[s.id] || { status: 'missing', qty: 0 };
+    const desc = `"${s.desc.replace(/"/g, '""')}"`;
+    return [s.id, s.teamCode, s.teamName, s.group, s.type, desc, st.status, st.qty].join(',');
+  }).join('\n');
+  return '﻿' + header + rows; // BOM para Excel
+}
+
+// ── Escribir al archivo (sin debounce, llamada directa) ──
+async function writeCSVToFile() {
+  if (!csvFileHandle) return;
+
+  // Mutex: si ya hay un write en vuelo, marcar pending y salir.
+  // Cuando el write activo termine, disparará el pending.
+  if (writeInFlight) {
+    writePending = true;
+    return;
+  }
+
+  writeInFlight = true;
+  writePending  = false;
+
+  // Capturamos el contenido AHORA (estado actual, sincrónico)
+  // antes de ceder el hilo con el primer await.
+  const content = generateCSVContent();
+
+  try {
+    const writable = await csvFileHandle.createWritable();
+    await writable.write(content);
+    await writable.close();
+    showSaveIndicator();
+  } catch (err) {
+    if (err.name === 'NotAllowedError') {
+      csvFileHandle = null;
+      updateCSVStatus();
+      showToast('Permiso perdido. Haz clic en "Conectar CSV" para reconectar.', 'error');
+    }
+    // En cualquier error liberar el lock para no bloquear writes futuros
+  } finally {
+    writeInFlight = false;
+    // Si llegó una solicitud mientras escribíamos, ejecutarla ahora
+    // (captura el estado más reciente en ese momento)
+    if (writePending) {
+      writePending = false;
+      setTimeout(writeCSVToFile, 0); // sale del stack actual antes de reintentar
+    }
+  }
+}
+
+// ── Debounce: acumula clicks rápidos en un único write ──
+function autoSaveCSV() {
+  if (!csvFileHandle) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(writeCSVToFile, 500);
+}
+
+// ── Actualizar botón de estado ──
+function updateCSVStatus(pendingName, granted) {
+  const el = document.getElementById('csv-status');
+  const txt = document.getElementById('csv-status-text');
+  if (!el) return;
+  if (csvFileHandle) {
+    el.className = 'connected';
+    txt.textContent = csvFileHandle.name;
+    el.title = `Guardado automático en: ${csvFileHandle.name}\nClic para desconectar.`;
+  } else if (pendingName) {
+    el.className = 'pending';
+    txt.textContent = `Reconectar`;
+    el.title = `Clic para reconectar: ${pendingName}`;
+  } else {
+    el.className = 'disconnected';
+    txt.textContent = 'Conectar CSV';
+    el.title = 'Conectar archivo CSV para guardado automático.';
+  }
+}
+
+// ── Indicador visual de guardado ──
+function showSaveIndicator() {
+  const el = document.getElementById('save-indicator');
+  if (!el) return;
+  el.classList.add('visible');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('visible'), 1400);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  CSV EXPORT (manual)
+// ═══════════════════════════════════════════════════════════════════
+
+function exportCSV() {
+  const blob = new Blob([generateCSVContent()], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `panini-wc2026-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('CSV exportado correctamente.', 'success');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  CSV IMPORT
+// ═══════════════════════════════════════════════════════════════════
+
+function importCSV(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result.replace(/^﻿/, ''); // strip BOM
+    const lines = text.split(/\r?\n/);
+    let imported = 0, skipped = 0;
+    lines.slice(1).forEach(line => {
+      if (!line.trim()) return;
+      const cols = parseCSVLine(line);
+      if (cols.length < 8) { skipped++; return; }
+      const id = cols[0].trim();
+      const status = cols[6].trim();
+      const qty = parseInt(cols[7]) || 0;
+      if (!DB_MAP[id]) { skipped++; return; }
+      const validStatuses = ['missing', 'owned', 'repeated'];
+      state.stickers[id] = { status: validStatuses.includes(status) ? status : 'missing', qty };
+      imported++;
+    });
+    saveState();
+    if (state.activeTeam === 'DASHBOARD')   { renderDashboard(); }
+    else if (state.activeTeam === 'GROUPS_VIEW') { renderGroupsView(); }
+    else if (state.activeTeam === 'REPEATED') { renderRepeated(); }
+    else { renderTeamView(); applyFilter(); }
+    updateStatsBar();
+    updateAllSidebarProgress();
+    updateRepBadge();
+    showToast(`Importado: ${imported} fichas. Omitidos: ${skipped}.`, imported > 0 ? 'success' : 'error');
+    input.value = '';
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let current = '', inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i+1] === '"') { current += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current);
+  return result;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════════════════════
+
+function computeStats() {
+  let owned = 0, repeated = 0, missing = 0, extras = 0, completedTeams = 0, emptyTeams = 0;
+  const teamOwned = {};
+  STICKER_DB.forEach(s => {
+    if (!teamOwned[s.teamCode]) teamOwned[s.teamCode] = { owned: 0, total: 0 };
+    teamOwned[s.teamCode].total++;
+    const st = state.stickers[s.id];
+    if (!st || st.status === 'missing') { missing++; }
+    else if (st.status === 'owned')   { owned++; teamOwned[s.teamCode].owned++; }
+    else                              { repeated++; extras += (st.qty - 1); teamOwned[s.teamCode].owned++; }
+  });
+  Object.values(teamOwned).forEach(t => {
+    if (t.owned === t.total) completedTeams++;
+    if (t.owned === 0) emptyTeams++;
+  });
+  return { owned, repeated, missing, extras, completedTeams, emptyTeams, teamOwned };
+}
+
+function computeGroupStats() {
+  const out = {};
+  Object.entries(GROUPS).forEach(([g, gData]) => {
+    let owned = 0, total = 0;
+    gData.teams.forEach(team => {
+      STICKER_DB.forEach(s => {
+        if (s.teamCode !== team.code) return;
+        total++;
+        if (state.stickers[s.id]?.status !== 'missing') owned++;
+      });
+    });
+    out[g] = { owned, total, pct: total > 0 ? (owned / total) * 100 : 0 };
+  });
+  let sOwned = 0;
+  SPECIALS.forEach(s => { if (state.stickers[s.id]?.status !== 'missing') sOwned++; });
+  out['ESP'] = { owned: sOwned, total: SPECIALS.length, pct: (sOwned / SPECIALS.length) * 100 };
+  return out;
+}
+
+function themeColors() {
+  const light = document.documentElement.getAttribute('data-theme') === 'light';
+  return {
+    ringEmpty:  light ? '#e8ecf0' : '#21262d',
+    ringText:   light ? '#1f2328' : '#e6edf3',
+    ringSub:    light ? '#57606a' : '#8b949e',
+    miniEmpty:  light ? '#e8ecf0' : '#21262d',
+  };
+}
+
+function ringChartSVG(owned, repeated, total, size) {
+  const tc = themeColors();
+  const sw = Math.round(size * 0.105);
+  const r = (size - sw) / 2;
+  const cx = size / 2;
+  const circ = 2 * Math.PI * r;
+  const ownedDash = (owned   / total) * circ;
+  const repDash   = (repeated / total) * circ;
+  const pct = Math.round(((owned + repeated) / total) * 100);
+  const offset = circ / 4;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${tc.ringEmpty}" stroke-width="${sw}"/>
+    ${ownedDash > 0 ? `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="#2ea043" stroke-width="${sw}"
+      stroke-dasharray="${ownedDash.toFixed(2)} ${(circ-ownedDash).toFixed(2)}"
+      stroke-dashoffset="${offset.toFixed(2)}" stroke-linecap="butt"/>` : ''}
+    ${repDash > 0 ? `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="#e8751a" stroke-width="${sw}"
+      stroke-dasharray="${repDash.toFixed(2)} ${(circ-repDash).toFixed(2)}"
+      stroke-dashoffset="${(offset - ownedDash).toFixed(2)}" stroke-linecap="butt"/>` : ''}
+    <text x="${cx}" y="${cx-8}" text-anchor="middle" fill="${tc.ringText}" font-size="${Math.round(size*0.18)}" font-weight="800" font-family="system-ui,sans-serif">${pct}%</text>
+    <text x="${cx}" y="${cx+12}" text-anchor="middle" fill="${tc.ringSub}" font-size="${Math.round(size*0.072)}" font-family="system-ui,sans-serif">de ${total}</text>
+  </svg>`;
+}
+
+function renderDashboard() {
+  const stats = computeStats();
+  const gs = computeGroupStats();
+  const totalOwned = stats.owned + stats.repeated;
+
+  // Group bars
+  const groupBars = Object.entries(GROUPS).map(([g, gData]) => {
+    const d = gs[g];
+    const pct = d.pct.toFixed(1);
+    return `<div class="group-bar-row">
+      <div class="group-bar-label" style="color:${gData.color}">${gData.label}</div>
+      <div class="group-bar-track"><div class="group-bar-fill" style="width:${pct}%;background:${gData.color}"></div></div>
+      <div class="group-bar-stats">${d.owned}/${d.total}</div>
+    </div>`;
+  }).join('');
+
+  // Special bar
+  const spd = gs['ESP'];
+  const specialBar = `<div class="group-bar-row" style="margin-top:10px">
+    <div class="group-bar-label" style="color:#ffd700;font-size:11px">✨ Especiales</div>
+    <div class="group-bar-track"><div class="group-bar-fill" style="width:${spd.pct.toFixed(1)}%;background:#ffd700"></div></div>
+    <div class="group-bar-stats">${spd.owned}/${spd.total}</div>
+  </div>`;
+
+  // Team cards sorted by % desc
+  const teamsFlat = [];
+  Object.entries(GROUPS).forEach(([g, gData]) => {
+    gData.teams.forEach(team => {
+      const t = stats.teamOwned[team.code] || { owned: 0, total: 20 };
+      teamsFlat.push({ code: team.code, nameEs: team.nameEs, group: g, color: gData.color, owned: t.owned, total: t.total });
+    });
+  });
+  teamsFlat.sort((a, b) => (b.owned / b.total) - (a.owned / a.total));
+
+  const teamGrid = teamsFlat.map(t => {
+    const pct = Math.round((t.owned / t.total) * 100);
+    const pctColor = pct === 100 ? '#ffd700' : pct >= 75 ? '#3fb950' : pct >= 40 ? '#388bfd' : pct > 0 ? '#8b949e' : '#484f58';
+    // small inline ring
+    const r2 = 12, sw2 = 3, c2 = 2 * Math.PI * r2;
+    const d2 = (pct / 100) * c2;
+    const miniRing = `<svg width="30" height="30" viewBox="0 0 30 30" style="flex-shrink:0">
+      <circle cx="15" cy="15" r="${r2}" fill="none" stroke="${themeColors().miniEmpty}" stroke-width="${sw2}"/>
+      ${d2 > 0 ? `<circle cx="15" cy="15" r="${r2}" fill="none" stroke="${pctColor}" stroke-width="${sw2}"
+        stroke-dasharray="${d2.toFixed(2)} ${(c2-d2).toFixed(2)}"
+        stroke-dashoffset="${(c2/4).toFixed(2)}" stroke-linecap="butt"/>` : ''}
+      <text x="15" y="15" text-anchor="middle" dominant-baseline="central" fill="${pctColor}" font-size="7" font-weight="800" font-family="system-ui">${pct}</text>
+    </svg>`;
+    const repCount = STICKER_DB.filter(s => s.teamCode === t.code && state.stickers[s.id]?.status === 'repeated').length;
+    const isComplete = pct === 100;
+    return `<div class="tpg-card${isComplete ? ' team-complete' : ''}" onclick="navigateTo('${t.code}')" title="Ir a ${t.nameEs}">
+      <div class="tpg-top">
+        <div>
+          <div class="tpg-name">${t.nameEs}</div>
+          <div class="tpg-sub">${t.owned}/${t.total} · Gr. ${t.group}${repCount > 0 ? ` · <span style="color:#e8751a">${repCount}🔄</span>` : ''}</div>
+        </div>
+        ${miniRing}
+      </div>
+      <div class="tpg-track"><div class="tpg-fill" style="width:${pct}%;background:${isComplete ? 'linear-gradient(90deg,#b8860b,#ffd700,#b8860b)' : t.color}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Top 3 most complete & most needed
+  const top3 = teamsFlat.slice(0, 3).map(t => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
+    <span class="team-code-badge" style="font-size:10px">${t.code}</span>
+    <span style="font-size:12px;flex:1">${t.nameEs}</span>
+    <span style="font-size:11px;color:#3fb950;font-weight:700">${Math.round(t.owned/t.total*100)}%</span>
+  </div>`).join('');
+  const bot3 = [...teamsFlat].reverse().slice(0, 3).map(t => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
+    <span class="team-code-badge" style="font-size:10px">${t.code}</span>
+    <span style="font-size:12px;flex:1">${t.nameEs}</span>
+    <span style="font-size:11px;color:#f85149;font-weight:700">${Math.round(t.owned/t.total*100)}%</span>
+  </div>`).join('');
+
+  const albumComplete = totalOwned === 980;
+  const celebrationBanner = albumComplete ? `
+    <div class="album-complete-banner">
+      <span class="acb-trophy">🏆</span>
+      <div class="acb-title">¡ÁLBUM COMPLETADO!</div>
+      <div class="acb-sub">Coleccionaste las 980 láminas del FIFA World Cup 2026 — ¡Felicitaciones!</div>
+      <div class="acb-stats">
+        <div class="acb-stat"><strong>980</strong>láminas totales</div>
+        <div class="acb-stat"><strong>48</strong>selecciones</div>
+        <div class="acb-stat"><strong>12</strong>grupos</div>
+        <div class="acb-stat"><strong>${stats.extras}</strong>copias extra</div>
+      </div>
+    </div>` : '';
+
+  document.getElementById('dashboard-view').innerHTML = `
+    ${celebrationBanner}
+    <div class="dash-hero">
+      <div class="dash-ring-center">
+        ${ringChartSVG(stats.owned, stats.repeated, 980, 190)}
+        <div class="ring-legend">
+          <div class="ring-legend-item"><div class="ring-legend-dot" style="background:#2ea043"></div>Coleccionadas (${stats.owned})</div>
+          <div class="ring-legend-item"><div class="ring-legend-dot" style="background:#e8751a"></div>Repetidas (${stats.repeated})</div>
+          <div class="ring-legend-item"><div class="ring-legend-dot" style="background:#21262d;border:1px solid #484f58"></div>Faltantes (${stats.missing})</div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat green"><div class="sv">${totalOwned}</div><div class="sl">Fichas obtenidas</div></div>
+        <div class="hero-stat"><div class="sv">${stats.missing}</div><div class="sl">Faltantes</div></div>
+        <div class="hero-stat orange"><div class="sv">${stats.repeated}</div><div class="sl">Con repetidas</div></div>
+        <div class="hero-stat blue"><div class="sv">${stats.extras}</div><div class="sl">Copias extra</div></div>
+        <div class="hero-stat gold"><div class="sv">${stats.completedTeams}</div><div class="sl">Equipos completos</div></div>
+        <div class="hero-stat red"><div class="sv">${stats.emptyTeams}</div><div class="sl">Sin ninguna ficha</div></div>
+      </div>
+    </div>
+
+    <div class="dash-row">
+      <div>
+        <div class="dash-section-title">📊 Progreso por Grupo</div>
+        <div>${groupBars}${specialBar}</div>
+      </div>
+      <div>
+        <div class="dash-section-title">🏆 Más completas <span>(top 3)</span></div>
+        ${top3 || '<div style="color:var(--text2);font-size:12px">Sin datos aún</div>'}
+        <div class="dash-section-title" style="margin-top:16px">⚠️ Más faltantes <span>(top 3)</span></div>
+        ${bot3 || '<div style="color:var(--text2);font-size:12px">Álbum completo 🎉</div>'}
+      </div>
+    </div>
+
+    <div class="dash-section">
+      <div class="dash-section-title">
+        ⚽ Progreso por Selección
+        <span>ordenado por completitud · clic para ir al equipo</span>
+      </div>
+      <div class="team-progress-grid">${teamGrid}</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  GROUPS VIEW
+// ═══════════════════════════════════════════════════════════════════
+
+function gvMiniCardHTML(s) {
+  const st = state.stickers[s.id] || { status: 'missing', qty: 0 };
+  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY';
+  const cls = ['gv-mini-card', `status-${st.status}`, isFoil ? 'foil' : ''].filter(Boolean).join(' ');
+  const icon = TYPE_ICON[s.type] || '⚽';
+  const shortName = s.desc.split(' ').slice(-1)[0]; // last word (surname)
+  return `<div class="${cls}" data-id="${s.id}" onclick="gvCycleStatus('${s.id}')" title="${s.id} · ${s.desc}${st.status==='repeated'?' (×'+st.qty+')':''}">
+    <div class="gv-rep-dot"></div>
+    <div class="gv-icon">${icon}</div>
+    <div class="gv-num">${s.id.replace(/[A-Z]+/,'')}</div>
+    <div class="gv-name">${shortName}</div>
+  </div>`;
+}
+
+function gvCycleStatus(id) {
+  cycleStatus(id); // reuse existing logic (handles save, stats, sidebar)
+  // Update the mini card in groups view directly
+  const el = document.querySelector(`#groups-view .gv-mini-card[data-id="${id}"]`);
+  if (!el) return;
+  const s = DB_MAP[id];
+  const st = state.stickers[id];
+  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY';
+  el.className = ['gv-mini-card', `status-${st.status}`, isFoil ? 'foil' : ''].filter(Boolean).join(' ');
+  el.title = `${s.id} · ${s.desc}${st.status==='repeated'?' (×'+st.qty+')':''}`;
+  // Update team header bar + pct in this group panel
+  refreshGroupTeamBar(s.teamCode);
+}
+
+function refreshGroupTeamBar(teamCode) {
+  const teamStickers = STICKER_DB.filter(s => s.teamCode === teamCode);
+  const owned = teamStickers.filter(s => state.stickers[s.id]?.status !== 'missing').length;
+  const pct = Math.round((owned / teamStickers.length) * 100);
+  const fill = document.querySelector(`#groups-view .gv-team-bar-fill[data-team="${teamCode}"]`);
+  const pctEl = document.querySelector(`#groups-view .gv-team-pct[data-team="${teamCode}"]`);
+  if (fill) fill.style.width = pct + '%';
+  if (pctEl) { pctEl.textContent = pct + '%'; pctEl.style.color = pct === 100 ? '#ffd700' : pct > 0 ? 'var(--owned-border)' : 'var(--text2)'; }
+  // Also refresh group-level progress
+  const g = TEAM_GROUP[teamCode];
+  if (!g) return;
+  const gStickers = STICKER_DB.filter(s => GROUPS[g].teams.some(t => t.code === s.teamCode));
+  const gOwned = gStickers.filter(s => state.stickers[s.id]?.status !== 'missing').length;
+  const gPct = Math.round((gOwned / gStickers.length) * 100);
+  const gPctEl = document.querySelector(`#groups-view .gv-group-pct[data-group="${g}"]`);
+  const gMetaEl = document.querySelector(`#groups-view .gv-group-meta[data-group="${g}"]`);
+  if (gPctEl) gPctEl.textContent = gPct + '%';
+  if (gMetaEl) gMetaEl.textContent = `${gOwned} / ${gStickers.length} fichas`;
+}
+
+function refreshGroupsView(teamCode) {
+  // Called from cycleStatus when in GROUPS_VIEW — just refresh the affected team bar
+  if (teamCode) refreshGroupTeamBar(teamCode);
+}
+
+function renderGroupsView() {
+  const el = document.getElementById('groups-view');
+  let html = '';
+
+  Object.entries(GROUPS).forEach(([g, gData]) => {
+    const gStickers = STICKER_DB.filter(s => gData.teams.some(t => t.code === s.teamCode));
+    const gOwned = gStickers.filter(s => state.stickers[s.id]?.status !== 'missing').length;
+    const gPct = Math.round((gOwned / gStickers.length) * 100);
+
+    let teamsHTML = '';
+    gData.teams.forEach(team => {
+      const teamStickers = STICKER_DB.filter(s => s.teamCode === team.code);
+      const tOwned = teamStickers.filter(s => state.stickers[s.id]?.status !== 'missing').length;
+      const tPct = Math.round((tOwned / teamStickers.length) * 100);
+      const tComplete = tPct === 100;
+      const pctColor = tComplete ? '#ffd700' : tPct > 0 ? 'var(--owned-border)' : 'var(--text2)';
+      const miniCards = teamStickers.map(s => gvMiniCardHTML(s)).join('');
+      teamsHTML += `<div class="gv-team-panel${tComplete ? ' team-complete' : ''}">
+        <div class="gv-team-header" onclick="navigateTo('${team.code}')" title="Ver fichas de ${team.nameEs}">
+          <span class="team-code-badge" style="font-size:9px">${team.code}</span>
+          <span class="gv-team-name">${team.nameEs}</span>
+          ${tComplete ? '<span style="font-size:13px;filter:drop-shadow(0 0 4px rgba(255,215,0,0.8))">🏆</span>' : ''}
+          <span class="gv-team-pct" data-team="${team.code}" style="color:${pctColor}">${tPct}%</span>
+        </div>
+        <div class="gv-team-bar">
+          <div class="gv-team-bar-fill" data-team="${team.code}" style="width:${tPct}%;background:${tComplete ? 'linear-gradient(90deg,#b8860b,#ffd700,#b8860b)' : gData.color}"></div>
+        </div>
+        <div class="gv-sticker-mini-grid">${miniCards}</div>
+      </div>`;
+    });
+
+    html += `<div class="gv-group-block">
+      <div class="gv-group-header" style="border-left-color:${gData.color}">
+        <span style="font-size:14px">●</span>
+        <span class="gv-group-title" style="color:${gData.color}">${gData.label}</span>
+        <span class="gv-group-meta" data-group="${g}">${gOwned} / ${gStickers.length} fichas</span>
+        <span class="gv-group-pct" data-group="${g}" style="color:${gData.color}">${gPct}%</span>
+      </div>
+      <div class="gv-teams-grid">${teamsHTML}</div>
+    </div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  REPEATED VIEW
+// ═══════════════════════════════════════════════════════════════════
+
+function renderRepeated() {
+  const byTeam = {};
+  STICKER_DB.forEach(s => {
+    const st = state.stickers[s.id];
+    if (!st || st.status !== 'repeated') return;
+    if (!byTeam[s.teamCode]) byTeam[s.teamCode] = { teamName: s.teamName, group: s.group, stickers: [] };
+    byTeam[s.teamCode].stickers.push({ id: s.id, desc: s.desc, qty: st.qty, type: s.type });
+  });
+
+  const el = document.getElementById('repeated-view');
+  const totalFichas = Object.values(byTeam).reduce((n, t) => n + t.stickers.length, 0);
+  const totalExtras = Object.values(byTeam).reduce((n, t) => n + t.stickers.reduce((x, s) => x + s.qty - 1, 0), 0);
+
+  if (totalFichas === 0) {
+    el.innerHTML = `<div class="rep-empty"><div class="rep-empty-icon">🎉</div><div>No tienes fichas repetidas todavía.<br><span style="font-size:12px;color:var(--text2);margin-top:6px;display:block">Marca fichas como repetidas haciendo clic dos veces.</span></div></div>`;
+    return;
+  }
+
+  const sorted = Object.entries(byTeam).sort((a, b) => b[1].stickers.length - a[1].stickers.length);
+
+  const blocks = sorted.map(([code, data]) => {
+    const gData = data.group !== 'ESPECIAL' ? GROUPS[data.group] : null;
+    const color = gData?.color || '#ffd700';
+    const extraCount = data.stickers.reduce((x, s) => x + s.qty - 1, 0);
+    const chips = data.stickers.map(s => `
+      <div class="rep-chip" onclick="navigateTo('${code}')">
+        <span class="rep-chip-id">${s.id}</span>
+        <span class="rep-chip-name">${s.desc}</span>
+        <span class="rep-chip-qty">×${s.qty}</span>
+      </div>`).join('');
+    return `<div class="rep-team-block">
+      <div class="rep-team-header" style="border-left-color:${color}">
+        <span class="team-code-badge" style="font-size:10px">${code}</span>
+        <span class="rep-team-name">${data.teamName}</span>
+        ${gData ? `<span class="rep-group-tag" style="color:${color}">${gData.label}</span>` : ''}
+        <span class="rep-count-badge">${data.stickers.length} repetida${data.stickers.length>1?'s':''} · ${extraCount} extra${extraCount>1?'s':''}</span>
+      </div>
+      <div class="rep-sticker-list">${chips}</div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="rep-header-bar">
+      <div class="rep-hero-chip orange"><strong>${totalFichas}</strong>fichas repetidas</div>
+      <div class="rep-hero-chip blue"><strong>${totalExtras}</strong>copias para intercambiar</div>
+      <div class="rep-hero-chip"><strong>${sorted.length}</strong>selecciones con repetidas</div>
+    </div>
+    ${blocks}
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  MOBILE SIDEBAR
+// ═══════════════════════════════════════════════════════════════════
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('visible');
+}
+
+// Close sidebar on team select (mobile)
+document.getElementById('sidebar').addEventListener('click', e => {
+  if (e.target.tagName === 'LI' || e.target.classList.contains('sidebar-special')) {
+    if (window.innerWidth <= 680) toggleSidebar();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════════════
+
+function showToast(msg, type = '') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('visible')));
+  setTimeout(() => {
+    t.classList.remove('visible');
+    setTimeout(() => t.remove(), 300);
+  }, 3000);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  REPORTES DE TEXTO
+// ═══════════════════════════════════════════════════════════════════
+
+let currentReportType = 'repeated';
+
+function generateRepeatedReport() {
+  const sections = [];
+  let grandExtras = 0;
+
+  // Especiales
+  const specRep = SPECIALS.filter(s => state.stickers[s.id]?.status === 'repeated');
+  if (specRep.length > 0) {
+    const extras = specRep.reduce((n, s) => n + state.stickers[s.id].qty - 1, 0);
+    const ids = specRep.map(s => {
+      const tradeable = state.stickers[s.id].qty - 1;
+      return tradeable > 1 ? `${s.id} (×${tradeable})` : s.id;
+    }).join(', ');
+    grandExtras += extras;
+    sections.push(`⚽ Especiales (FWC) — ${extras}\n${ids}`);
+  }
+
+  // Equipos en orden de grupos
+  Object.entries(GROUPS).forEach(([g, gData]) => {
+    gData.teams.forEach(team => {
+      const repStickers = STICKER_DB.filter(s =>
+        s.teamCode === team.code && state.stickers[s.id]?.status === 'repeated'
+      );
+      if (repStickers.length === 0) return;
+      const extras = repStickers.reduce((n, s) => n + state.stickers[s.id].qty - 1, 0);
+      const ids = repStickers.map(s => {
+        const tradeable = state.stickers[s.id].qty - 1;
+        return tradeable > 1 ? `${s.id} (×${tradeable})` : s.id;
+      }).join(', ');
+      grandExtras += extras;
+      sections.push(`⚽ ${team.nameEs} (${team.code}) — ${extras}\n${ids}`);
+    });
+  });
+
+  if (sections.length === 0) {
+    return '🎉 ¡No tienes láminas repetidas!\n\nMarca láminas como repetidas haciendo doble clic en ellas.';
+  }
+
+  return [
+    '🔁 Mis láminas repetidas — FIFA World Cup 2026',
+    `Tengo ${grandExtras} láminas para intercambiar:\n`,
+    ...sections,
+  ].join('\n\n');
+}
+
+function generateMissingReport() {
+  const sections = [];
+  let grandMissing = 0;
+
+  // Especiales
+  const specMiss = SPECIALS.filter(s => !state.stickers[s.id] || state.stickers[s.id].status === 'missing');
+  if (specMiss.length > 0) {
+    grandMissing += specMiss.length;
+    sections.push(`⚽ Especiales (FWC) — ${specMiss.length}\n${specMiss.map(s => s.id).join(', ')}`);
+  }
+
+  // Equipos en orden de grupos
+  Object.entries(GROUPS).forEach(([g, gData]) => {
+    gData.teams.forEach(team => {
+      const missStickers = STICKER_DB.filter(s =>
+        s.teamCode === team.code && (!state.stickers[s.id] || state.stickers[s.id].status === 'missing')
+      );
+      if (missStickers.length === 0) return;
+      grandMissing += missStickers.length;
+      sections.push(`⚽ ${team.nameEs} (${team.code}) — ${missStickers.length}\n${missStickers.map(s => s.id).join(', ')}`);
+    });
+  });
+
+  if (sections.length === 0) {
+    return '🏆 ¡Álbum completado!\n\nTienes todas las láminas del Mundial 2026.';
+  }
+
+  return [
+    '📋 Mis láminas faltantes — FIFA World Cup 2026',
+    `Me faltan ${grandMissing} láminas:\n`,
+    ...sections,
+  ].join('\n\n');
+}
+
+function showReport(type) {
+  currentReportType = type;
+  const text = type === 'repeated' ? generateRepeatedReport() : generateMissingReport();
+  document.getElementById('report-textarea').value = text;
+  document.getElementById('tab-repeated').classList.toggle('active', type === 'repeated');
+  document.getElementById('tab-missing').classList.toggle('active', type === 'missing');
+  // Mostrar botón compartir solo si la API está disponible
+  document.getElementById('report-share-btn').style.display = navigator.share ? 'block' : 'none';
+  document.getElementById('report-modal').classList.add('open');
+  // Posicionar cursor al inicio
+  setTimeout(() => { document.getElementById('report-textarea').scrollTop = 0; }, 0);
+}
+
+function switchReportTab(type) {
+  showReport(type);
+}
+
+function closeReport() {
+  document.getElementById('report-modal').classList.remove('open');
+}
+
+async function copyReport() {
+  const text = document.getElementById('report-textarea').value;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('¡Copiado al portapapeles! Pégalo en WhatsApp, Telegram, etc.', 'success');
+  } catch {
+    // Fallback para browsers sin Clipboard API
+    document.getElementById('report-textarea').select();
+    document.execCommand('copy');
+    showToast('¡Copiado!', 'success');
+  }
+}
+
+async function shareReport() {
+  const text = document.getElementById('report-textarea').value;
+  try {
+    await navigator.share({ text });
+  } catch {}
+}
+
+// Cerrar con Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeReport();
+});
+
+// ═══════════════════════════════════════════════════════════════════
+//  THEME
+// ═══════════════════════════════════════════════════════════════════
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('theme-btn');
+  if (btn) btn.textContent = theme === 'light' ? '🌙' : '☀️';
+  // Re-render dashboard if active (SVG colors change)
+  if (state.activeTeam === 'DASHBOARD') renderDashboard();
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = current === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('panini-theme', next);
+  applyTheme(next);
+}
+
+function loadTheme() {
+  const saved = localStorage.getItem('panini-theme') || 'dark';
+  applyTheme(saved);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════════
+
+loadTheme();
+initStickers();
+renderSidebar();
+navigateTo('DASHBOARD');
+updateStatsBar();
+updateRepBadge();
+restoreFileHandle();
+</script>
+
+<!-- BOTTOM NAV (mobile only) -->
+<nav id="bottom-nav">
+  <button class="bnav-btn active" id="bnav-DASHBOARD" onclick="navigateTo('DASHBOARD')">
+    <span class="bnav-icon">📊</span>Inicio
+  </button>
+  <button class="bnav-btn" id="bnav-GROUPS_VIEW" onclick="navigateTo('GROUPS_VIEW')">
+    <span class="bnav-icon">🌍</span>Grupos
+  </button>
+  <button class="bnav-btn" id="bnav-REPEATED" onclick="navigateTo('REPEATED')">
+    <span class="bnav-icon">🔄</span>Repetidas
+    <span class="bnav-rep-badge" id="bnav-rep-badge" style="display:none">0</span>
+  </button>
+  <button class="bnav-btn" id="bnav-REPORTS" onclick="showReport('repeated')">
+    <span class="bnav-icon">📋</span>Reportes
+  </button>
+</nav>
+</body>
+</html>
