@@ -702,6 +702,9 @@ body {
   .sticker-name { font-size: 9.5px; }
   .sticker-num  { font-size: 9px; }
   .sticker-type-icon { font-size: 18px; }
+  /* Touch: botones qty más grandes */
+  .qty-btn { width: 26px; height: 26px; font-size: 16px; }
+  .qty-val  { font-size: 13px; min-width: 18px; }
   /* Touch: quitar hover transform en celular */
   .sticker-card:hover { transform: none; }
   .sticker-card:active { transform: scale(0.95); }
@@ -749,6 +752,8 @@ body {
     to   { transform: translateY(0); }
   }
   .report-textarea { min-height: 240px; font-size: 11px; }
+  .rc-team-row { padding: 5px 10px; }
+  .rc-team-ids { font-size: 10px; }
 
   /* ── Bottom nav: visible ── */
   #bottom-nav { display: flex; }
@@ -1071,6 +1076,80 @@ body {
 }
 .status-repeated .gv-rep-dot { display: block; }
 
+/* ─── GV FILTER BAR ─── */
+.gv-filter-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 12px 0 16px;
+}
+.gv-filter-btn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg4);
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--tr);
+  white-space: nowrap;
+}
+.gv-filter-btn:hover { border-color: var(--text2); color: var(--text); }
+.gv-filter-btn.active { border-color: #58a6ff; color: #58a6ff; background: #0c2a4a; }
+.gv-filter-btn.active-missing  { border-color: var(--missing-border); color: var(--text2); background: var(--missing-bg); }
+.gv-filter-btn.active-owned    { border-color: var(--owned-border);   color: #3fb950;     background: var(--owned-bg); }
+.gv-filter-btn.active-repeated { border-color: var(--repeated-border);color: #e8751a;     background: var(--repeated-bg); }
+
+/* Dim non-matching mini cards without breaking grid layout */
+#groups-view.filter-missing  .gv-mini-card:not(.status-missing)  { opacity: 0.1; pointer-events: none; }
+#groups-view.filter-owned    .gv-mini-card:not(.status-owned)    { opacity: 0.1; pointer-events: none; }
+#groups-view.filter-repeated .gv-mini-card:not(.status-repeated) { opacity: 0.1; pointer-events: none; }
+
+/* ─── GV SPECIALS BLOCK ─── */
+.gv-specials-panel {
+  border: 1px solid var(--foil-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 28px;
+  background: var(--foil-bg);
+}
+.gv-specials-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 16px;
+  background: linear-gradient(135deg, rgba(184,134,11,0.18), rgba(255,215,0,0.08));
+  border-bottom: 1px solid var(--foil-border);
+  cursor: pointer;
+  transition: opacity var(--tr);
+}
+.gv-specials-header:hover { opacity: 0.85; }
+.gv-specials-title { font-size: 13px; font-weight: 800; flex: 1; color: #ffd700; }
+.gv-specials-meta  { font-size: 11px; color: rgba(255,215,0,0.7); }
+.gv-specials-pct   { font-size: 11px; font-weight: 700; color: #ffd700; }
+.gv-specials-grid  {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+.gv-specials-subpanel {
+  border-right: 1px solid var(--foil-border);
+  border-bottom: 1px solid var(--foil-border);
+}
+.gv-specials-subpanel:last-child { border-right: none; }
+.gv-specials-subheader {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 12px;
+  background: rgba(184,134,11,0.1);
+  border-bottom: 1px solid var(--foil-border);
+  cursor: pointer;
+  font-size: 11px; font-weight: 700;
+  color: rgba(255,215,0,0.85);
+  transition: background var(--tr);
+}
+.gv-specials-subheader:hover { background: rgba(184,134,11,0.2); }
+.gv-specials-subpct { margin-left: auto; font-size: 11px; font-weight: 700; color: #ffd700; }
+.gv-specials-bar { height: 3px; background: rgba(184,134,11,0.25); }
+.gv-specials-bar-fill { height: 100%; background: linear-gradient(90deg,#b8860b,#ffd700); transition: width 0.5s ease; }
+
 /* gv mobile → consolidado en el bloque @media principal */
 
 /* ─── REPEATED VIEW ─── */
@@ -1245,6 +1324,184 @@ body {
 [data-theme="light"] .bnav-btn.active { color: #0969da; }
 [data-theme="light"] .bnav-btn.active::before { background: #0969da; }
 
+/* ─── FIXTURES VIEW ─── */
+#fixtures-view { display: none; }
+
+.fx-sub-tabs { display:flex; gap:6px; margin-bottom:16px; }
+.fx-sub-tab {
+  padding:6px 16px; border-radius:6px; border:1px solid var(--border);
+  background:var(--bg4); color:var(--text2); font-size:13px; font-weight:600;
+  cursor:pointer; transition:all var(--tr);
+}
+.fx-sub-tab:hover { border-color:var(--text2); color:var(--text); }
+.fx-sub-tab.active { background:#0c2a4a; border-color:#388bfd; color:#58a6ff; }
+[data-theme="light"] .fx-sub-tab.active { background:#ddf4ff; border-color:#0969da; color:#0969da; }
+
+.fx-actions-bar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+.fx-action-btn {
+  padding:5px 12px; border-radius:6px; border:1px solid var(--border);
+  background:var(--bg4); color:var(--text2); font-size:12px; font-weight:600;
+  cursor:pointer; transition:all var(--tr); white-space:nowrap;
+}
+.fx-action-btn:hover:not([disabled]) { border-color:var(--text2); color:var(--text); }
+.fx-action-btn.primary { border-color:var(--owned-border); color:var(--chip-owned-text); background:var(--owned-bg); }
+.fx-action-btn.primary:hover { opacity:.85; }
+.fx-action-btn.seal { border-color:#ffd700; color:#ffd700; }
+.fx-action-btn.seal:hover { background:rgba(255,215,0,.12); }
+.fx-action-btn.sealed-active { border-color:#ffd700; background:rgba(255,215,0,.12); color:#ffd700; cursor:default; }
+.fx-action-btn[disabled] { cursor:not-allowed; opacity:.7; }
+
+.fx-profile-bar {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:10px 0 14px; border-bottom:1px solid var(--border); margin-bottom:16px;
+}
+.fx-profile-name { font-size:14px; font-weight:700; flex:1; }
+
+.sealed-badge {
+  font-size:10px; padding:2px 8px; border-radius:10px;
+  background:rgba(255,215,0,.15); color:#ffd700;
+  border:1px solid rgba(255,215,0,.4); font-weight:700; white-space:nowrap;
+}
+
+.fx-group-block {
+  margin-bottom:20px; border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden;
+}
+.fx-group-header {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 14px; background:var(--bg2);
+  border-bottom:1px solid var(--border); border-left:4px solid transparent;
+}
+.fx-group-title { font-size:13px; font-weight:800; }
+.fx-group-teams { font-size:11px; color:var(--text2); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.fx-matchday-label {
+  font-size:10px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--text2);
+  padding:5px 14px; background:var(--bg3); border-bottom:1px solid var(--border);
+}
+
+.fx-match-row {
+  display:grid; grid-template-columns:1fr 36px 20px 36px 1fr;
+  align-items:center; gap:6px; padding:9px 14px;
+  border-bottom:1px solid var(--border); transition:background var(--tr);
+}
+.fx-match-row:last-child { border-bottom:none; }
+.fx-match-row:hover { background:var(--bg3); }
+
+.fx-round-block { margin-bottom:20px; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.fx-round-header {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 14px; background:var(--bg2);
+  border-bottom:1px solid var(--border); font-size:13px; font-weight:800;
+}
+.fx-round-match {
+  display:grid; grid-template-columns:1fr 36px 20px 36px 1fr;
+  align-items:center; gap:6px; padding:9px 14px;
+  border-bottom:1px solid var(--border); transition:background var(--tr);
+}
+.fx-round-match:last-child { border-bottom:none; }
+.fx-round-match:hover { background:var(--bg3); }
+
+.fx-team { display:flex; align-items:center; gap:6px; overflow:hidden; min-width:0; }
+.fx-team-flag { font-size:18px; line-height:1; flex-shrink:0; }
+.fx-team-name { font-size:12px; font-weight:600; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fx-team.away { flex-direction:row-reverse; justify-content:flex-end; }
+.fx-team.away .fx-team-name { text-align:right; }
+
+.fx-score-input {
+  width:36px; height:32px; border-radius:6px; border:1px solid var(--border);
+  background:var(--bg4); color:var(--text); font-size:15px; font-weight:800;
+  text-align:center; outline:none; transition:border-color var(--tr), background var(--tr);
+  -moz-appearance:textfield; appearance:textfield;
+}
+.fx-score-input::-webkit-outer-spin-button,
+.fx-score-input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.fx-score-input:focus { border-color:#58a6ff; }
+.fx-score-input.has-value { border-color:var(--owned-border); background:var(--owned-bg); color:var(--chip-owned-text); }
+.fx-score-input[readonly] { cursor:not-allowed; background:var(--bg3); }
+.fx-score-input.has-value[readonly] { background:#0d2818; color:#3fb950; }
+[data-theme="light"] .fx-score-input.has-value[readonly] { background:#dafbe1; color:#1a7f37; }
+.fx-vs { font-size:12px; font-weight:800; color:var(--text2); text-align:center; }
+.fx-sealed { opacity:.85; }
+
+/* FX Profile Modal */
+.fx-profile-modal {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.72); z-index:800;
+  align-items:center; justify-content:center; padding:16px;
+}
+.fx-profile-modal.open { display:flex; }
+.fx-pmb {
+  background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius);
+  width:min(500px,100%); max-height:85vh; display:flex; flex-direction:column;
+  box-shadow:0 20px 60px rgba(0,0,0,.6); animation:modal-in .18s ease; overflow:hidden;
+}
+.fx-pmb-header { display:flex; align-items:center; padding:14px 18px; border-bottom:1px solid var(--border); gap:10px; }
+.fx-pmb-title { font-size:14px; font-weight:700; flex:1; }
+.fx-pmb-close {
+  width:28px; height:28px; border-radius:6px; border:1px solid var(--border);
+  background:none; color:var(--text2); cursor:pointer; font-size:14px;
+  display:flex; align-items:center; justify-content:center; transition:all var(--tr);
+}
+.fx-pmb-close:hover { border-color:#f85149; color:#f85149; }
+.fx-pmb-body { flex:1; overflow-y:auto; padding:14px 18px; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+.fx-pmb-footer { padding:12px 18px; border-top:1px solid var(--border); display:flex; gap:8px; }
+.fx-pmb-all-export {
+  flex:1; padding:8px; border-radius:7px; font-size:13px; font-weight:600;
+  border:1px solid var(--border); background:var(--bg4); color:var(--text2);
+  cursor:pointer; transition:all var(--tr);
+}
+.fx-pmb-all-export:hover { border-color:#ffd700; color:#ffd700; }
+.pmb-profile-row {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 0; border-bottom:1px solid var(--border);
+}
+.pmb-profile-row:last-of-type { border-bottom:none; }
+.pmb-profile-name-input {
+  flex:1; background:var(--bg4); border:1px solid var(--border); border-radius:6px;
+  color:var(--text); padding:6px 10px; font-size:13px; outline:none; transition:border-color var(--tr);
+  min-width:0;
+}
+.pmb-profile-name-input:focus { border-color:#58a6ff; }
+.pmb-profile-name-input[readonly] { cursor:not-allowed; color:var(--text2); }
+.pmb-pred-count { font-size:11px; color:var(--text2); white-space:nowrap; min-width:70px; text-align:center; }
+.pmb-btn {
+  padding:5px 9px; border-radius:6px; font-size:12px; font-weight:600;
+  border:1px solid var(--border); background:var(--bg4); color:var(--text2);
+  cursor:pointer; transition:all var(--tr); white-space:nowrap;
+}
+.pmb-btn:hover { border-color:var(--text2); color:var(--text); }
+.pmb-btn.seal-btn:hover { border-color:#ffd700; color:#ffd700; }
+.pmb-btn.delete-btn:hover { border-color:#f85149; color:#f85149; }
+.pmb-btn.active-btn { border-color:#58a6ff; color:#58a6ff; background:#0c2a4a; }
+.pmb-add-row { display:flex; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border); }
+.pmb-add-input {
+  flex:1; background:var(--bg4); border:1px solid var(--border); border-radius:6px;
+  color:var(--text); padding:8px 12px; font-size:13px; outline:none; transition:border-color var(--tr);
+}
+.pmb-add-input:focus { border-color:#58a6ff; }
+.pmb-add-profile-btn {
+  padding:8px 14px; border-radius:6px; font-size:13px; font-weight:600;
+  border:1px solid var(--owned-border); background:var(--owned-bg);
+  color:var(--chip-owned-text); cursor:pointer; transition:all var(--tr); white-space:nowrap;
+}
+.pmb-add-profile-btn:hover { opacity:.85; }
+
+@media (max-width:680px) {
+  .fx-match-row, .fx-round-match {
+    grid-template-columns:1fr 30px 16px 30px 1fr;
+    gap:3px; padding:7px 8px;
+  }
+  .fx-team-flag { font-size:15px; }
+  .fx-team-name { font-size:10px; }
+  .fx-score-input { width:30px; height:28px; font-size:13px; }
+  .fx-group-header { padding:8px 10px; }
+  .fx-matchday-label { padding:4px 10px; }
+  .fx-actions-bar { gap:4px; }
+  .fx-action-btn { padding:4px 8px; font-size:11px; }
+}
+
 /* ─── REPORT MODAL ─── */
 .report-modal {
   display: none; position: fixed; inset: 0;
@@ -1292,15 +1549,62 @@ body {
 }
 .report-textarea {
   width: 100%; min-height: 380px;
-  font-family: 'Menlo', 'Consolas', 'Monaco', monospace;
   font-size: 12px; line-height: 1.6;
   background: var(--bg); color: var(--text);
   border: 1px solid var(--border); border-radius: 8px;
-  padding: 14px; resize: vertical; outline: none;
+  padding: 14px; overflow-y: auto;
   transition: border-color var(--tr);
 }
-.report-textarea:focus { border-color: #58a6ff; }
 [data-theme="light"] .report-textarea { background: #f6f8fa; }
+
+/* ── Report content styles ── */
+.rc-title {
+  font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 3px;
+}
+.rc-summary {
+  font-size: 12px; color: var(--text2); margin-bottom: 14px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.rc-summary strong { color: var(--text); font-size: 14px; }
+.rc-specials-section {
+  margin-bottom: 14px; border: 1px solid var(--foil-border);
+  border-radius: 8px; overflow: hidden; background: var(--foil-bg);
+}
+.rc-specials-hdr {
+  font-size: 11px; font-weight: 800; color: #ffd700; padding: 7px 12px;
+  background: rgba(184,134,11,0.15); border-bottom: 1px solid var(--foil-border);
+  display: flex; align-items: center; gap: 6px;
+}
+.rc-specials-hdr .rc-sub { font-weight: 500; color: rgba(255,215,0,0.65); font-size: 10px; margin-left: auto; }
+.rc-specials-ids {
+  padding: 8px 12px; font-family: 'Menlo','Consolas','Monaco',monospace;
+  font-size: 11px; line-height: 2; word-break: break-all; color: var(--text);
+}
+.rc-group-block {
+  margin-bottom: 10px; border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+.rc-group-hdr {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.09em; padding: 6px 12px;
+  background: var(--bg3); border-bottom: 1px solid var(--border);
+  border-left: 3px solid;
+}
+.rc-team-row {
+  padding: 5px 12px; border-bottom: 1px solid var(--border);
+  font-size: 11px; line-height: 1.7; word-break: break-all;
+}
+.rc-team-row:last-child { border-bottom: none; }
+.rc-team-row strong { color: var(--text); font-size: 11.5px; }
+.rc-team-ids { font-family: 'Menlo','Consolas',monospace; font-size: 10.5px; color: var(--text2); }
+.rc-empty {
+  text-align: center; padding: 40px 20px; color: var(--text2);
+  font-size: 14px; line-height: 2;
+}
+.rc-empty .rc-empty-icon { font-size: 40px; display: block; margin-bottom: 8px; }
+[data-theme="light"] .rc-group-block { border-color: var(--border); }
+[data-theme="light"] .rc-group-hdr  { background: var(--bg3); }
+[data-theme="light"] .rc-team-cnt   { background: var(--bg4); }
 
 .report-box-footer {
   display: flex; gap: 8px; padding: 12px 18px;
@@ -1319,6 +1623,171 @@ body {
   display: none;
 }
 .report-share-btn:hover { border-color: var(--text2); color: var(--text); }
+.report-reset-btn {
+  padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--repeated-border); background: var(--repeated-bg);
+  color: #e8751a; cursor: pointer; transition: all var(--tr);
+  display: none; white-space: nowrap;
+}
+.report-reset-btn:hover { opacity: 0.8; }
+
+/* ─── TEAM NAVIGATION FOOTER ─── */
+.team-nav-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 24px;
+  padding-bottom: 10px;
+}
+.team-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg4);
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--tr);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.team-nav-btn:hover, .team-nav-btn:active {
+  border-color: #388bfd;
+  color: #58a6ff;
+  background: #0c2a4a;
+}
+[data-theme="light"] .team-nav-btn:hover,
+[data-theme="light"] .team-nav-btn:active {
+  border-color: #0969da;
+  color: #0969da;
+  background: #ddf4ff;
+}
+.team-nav-btn.nav-loading {
+  background: linear-gradient(90deg, #0c2a4a var(--p, 0%), var(--bg4) var(--p, 0%)) !important;
+  border-color: #388bfd !important;
+  color: #58a6ff !important;
+  transition: background 0.08s linear, color 0.15s, border-color 0.15s;
+}
+[data-theme="light"] .team-nav-btn.nav-loading {
+  background: linear-gradient(90deg, #ddf4ff var(--p, 0%), var(--bg4) var(--p, 0%)) !important;
+  border-color: #0969da !important;
+  color: #0969da !important;
+}
+@media (max-width: 680px) {
+  .team-nav-footer { gap: 6px; margin-top: 16px; }
+  .team-nav-btn { padding: 10px 12px; font-size: 12px; }
+}
+
+/* ─── TRADE MODAL ─── */
+.trade-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.72); z-index: 800;
+  align-items: center; justify-content: center; padding: 16px;
+}
+.trade-modal.open { display: flex; }
+.trade-box {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); width: min(920px, 100%);
+  max-height: 90vh; display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  animation: modal-in 0.18s ease; overflow: hidden;
+}
+.trade-box-header {
+  display: flex; align-items: center; padding: 13px 18px;
+  border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 10px;
+}
+.trade-box-title { font-size: 14px; font-weight: 700; flex: 1; }
+.trade-close {
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+  background: none; color: var(--text2); cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; transition: all var(--tr);
+}
+.trade-close:hover { border-color: #f85149; color: #f85149; }
+.trade-panels {
+  display: grid; grid-template-columns: 1fr 1fr;
+  flex: 1; min-height: 0; overflow: hidden;
+}
+.trade-panel {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
+.trade-panel + .trade-panel { border-left: 1px solid var(--border); }
+.trade-panel-label {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--text2);
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 6px;
+}
+.trade-panel-label.receive { color: #3fb950; }
+.trade-panel-label.give    { color: #e8751a; }
+.trade-panel-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.trade-input {
+  width: 100%; min-height: 110px; max-height: 160px;
+  font-family: 'Menlo','Consolas',monospace; font-size: 11px; line-height: 1.55;
+  background: var(--bg3); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 9px 11px; resize: vertical; outline: none;
+  transition: border-color var(--tr);
+}
+.trade-input:focus { border-color: #58a6ff; }
+[data-theme="light"] .trade-input { background: #f6f8fa; }
+.trade-analyze-btn {
+  padding: 7px 16px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--bg4); color: var(--text2);
+  cursor: pointer; transition: all var(--tr); white-space: nowrap; align-self: flex-start;
+}
+.trade-analyze-btn.receive { border-color: var(--owned-border); color: var(--chip-owned-text); background: var(--owned-bg); }
+.trade-analyze-btn.receive:hover { opacity: 0.82; }
+.trade-analyze-btn.give    { border-color: var(--repeated-border); color: #e8751a; background: var(--repeated-bg); }
+.trade-analyze-btn.give:hover { opacity: 0.82; }
+.trade-result { flex: 1; }
+.trade-match-hdr {
+  font-size: 12px; padding: 7px 0 10px; border-bottom: 1px solid var(--border);
+  margin-bottom: 8px; color: var(--text2);
+}
+.trade-match-hdr strong { font-size: 15px; }
+.trade-match-hdr.ok { color: #3fb950; }
+.trade-match-hdr.ok strong { color: #3fb950; }
+.trade-no-match {
+  font-size: 12px; color: var(--text2); padding: 18px 0; text-align: center; line-height: 2;
+}
+.trade-balance {
+  flex-shrink: 0; border-top: 1px solid var(--border);
+  padding: 10px 16px; background: var(--bg3);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.trade-balance-lbl {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--text2); white-space: nowrap;
+}
+.trade-chip {
+  padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  white-space: nowrap;
+}
+.trade-chip.receive { background: var(--owned-bg);   color: var(--chip-owned-text); border: 1px solid var(--owned-border); }
+.trade-chip.give    { background: var(--repeated-bg); color: #e8751a;               border: 1px solid var(--repeated-border); }
+.trade-chip.verdict { background: var(--bg4);         color: var(--text2);           border: 1px solid var(--border); }
+@media (max-width: 680px) {
+  .trade-modal { align-items: flex-end; padding: 0; }
+  .trade-box {
+    width: 100%; max-height: 94svh;
+    border-radius: 16px 16px 0 0;
+    animation: sheet-up 0.22s ease;
+  }
+  .trade-panels { grid-template-columns: 1fr; overflow-y: auto; }
+  .trade-panel + .trade-panel { border-left: none; border-top: 1px solid var(--border); }
+  .trade-input { min-height: 80px; }
+  .trade-balance { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .trade-analyze-btn { align-self: stretch; text-align: center; }
+}
 </style>
 </head>
 <body>
@@ -1350,10 +1819,12 @@ body {
     </label>
     <button class="csv-btn" onclick="showReport('repeated')" title="Reporte de láminas repetidas">🔁 Repetidas</button>
     <button class="csv-btn" onclick="showReport('missing')"  title="Reporte de láminas faltantes">📋 Faltantes</button>
+    <button class="csv-btn" onclick="openTrade()" title="Verificar posibles intercambios" style="border-color:#58a6ff;color:#58a6ff;">🔄 Intercambio</button>
     <button id="theme-btn" onclick="toggleTheme()" title="Cambiar tema" style="
       background:none; border:1px solid var(--border); border-radius:6px;
       color:var(--text2); padding:5px 8px; cursor:pointer; font-size:15px;
       line-height:1; transition:all var(--tr);">🌙</button>
+    <button class="csv-btn" onclick="navigateTo('FIXTURES')" title="Fixture y Pronósticos" style="border-color:#388bfd;color:#58a6ff;">⚽ Fixture</button>
   </div>
 </header>
 
@@ -1367,11 +1838,48 @@ body {
       <button class="report-close" onclick="closeReport()">✕</button>
     </div>
     <div class="report-box-body">
-      <textarea class="report-textarea" id="report-textarea" readonly spellcheck="false"></textarea>
+      <div class="report-textarea" id="report-textarea"></div>
     </div>
     <div class="report-box-footer">
       <button class="report-copy-btn" onclick="copyReport()">📋 Copiar al portapapeles</button>
+      <button class="report-reset-btn" id="report-reset-btn" onclick="resetRepeatedToOwned()">↩ Restaurar repetidos a 1</button>
       <button class="report-share-btn" id="report-share-btn" onclick="shareReport()">⬆ Compartir</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRADE MODAL -->
+<div class="trade-modal" id="trade-modal" onclick="if(event.target===this)closeTrade()">
+  <div class="trade-box">
+    <div class="trade-box-header">
+      <span class="trade-box-title">🔄 Verificador de Intercambios</span>
+      <button class="trade-close" onclick="closeTrade()">✕</button>
+    </div>
+    <div class="trade-panels">
+      <!-- Panel: sus repetidas → yo recibo -->
+      <div class="trade-panel">
+        <div class="trade-panel-label receive">📥 Sus repetidas → Yo recibo</div>
+        <p class="trade-panel-desc">Pega aquí las <strong>repetidas de la otra persona</strong>. Verás cuáles de esas te faltan a ti.</p>
+        <textarea class="trade-input" id="trade-input-receive"
+          placeholder="Pega el reporte de repetidas aquí…&#10;Acepta estos formatos:&#10;  🇲🇽 México: 1, 3, 19&#10;  MEX1, MEX3, KOR7&#10;  Brasil: 2 5 11"></textarea>
+        <button class="trade-analyze-btn receive" onclick="analyzeTrade('receive')">🔍 Verificar qué me sirve</button>
+        <div class="trade-result" id="trade-result-receive"></div>
+      </div>
+      <!-- Panel: sus faltantes → yo doy -->
+      <div class="trade-panel">
+        <div class="trade-panel-label give">📤 Sus faltantes → Yo doy</div>
+        <p class="trade-panel-desc">Pega aquí las <strong>faltantes de la otra persona</strong>. Verás cuáles tienes repetidas para ofrecerle.</p>
+        <textarea class="trade-input" id="trade-input-give"
+          placeholder="Pega el reporte de faltantes aquí…&#10;Acepta estos formatos:&#10;  🇧🇷 Brasil: 2, 5, 11&#10;  BRA2, BRA5, ENG3&#10;  Argentina: 1 4 16"></textarea>
+        <button class="trade-analyze-btn give" onclick="analyzeTrade('give')">🔍 Verificar qué puedo dar</button>
+        <div class="trade-result" id="trade-result-give"></div>
+      </div>
+    </div>
+    <div class="trade-balance" id="trade-balance" style="display:none">
+      <span class="trade-balance-lbl">⚖️ Balance</span>
+      <span id="trade-chip-receive" class="trade-chip receive" style="display:none"></span>
+      <span id="trade-chip-give"    class="trade-chip give"    style="display:none"></span>
+      <span id="trade-chip-verdict" class="trade-chip verdict" style="display:none"></span>
     </div>
   </div>
 </div>
@@ -1405,6 +1913,7 @@ body {
     <div id="dashboard-view"></div>
     <div id="groups-view"></div>
     <div id="repeated-view"></div>
+    <div id="fixtures-view"></div>
   </main>
 </div>
 
@@ -1564,7 +2073,37 @@ const SPECIALS = [
   { id:'FWC17', type:'WC_HISTORY', desc:'Italia 2006 - Historia del Mundial' },
   { id:'FWC18', type:'WC_HISTORY', desc:'Alemania 2014 - Historia del Mundial' },
   { id:'FWC19', type:'WC_HISTORY', desc:'Argentina 2022 - Historia del Mundial' },
+  // ── Coca-Cola (CC01–CC14) ──
+  { id:'CC01', type:'COCA_COLA', desc:'Lamine Yamal' },
+  { id:'CC02', type:'COCA_COLA', desc:'Joshua Kimmich' },
+  { id:'CC03', type:'COCA_COLA', desc:'Harry Kane' },
+  { id:'CC04', type:'COCA_COLA', desc:'Santiago Giménez' },
+  { id:'CC05', type:'COCA_COLA', desc:'Joško Gvardiol' },
+  { id:'CC06', type:'COCA_COLA', desc:'Federico Valverde' },
+  { id:'CC07', type:'COCA_COLA', desc:'Jefferson Lerma' },
+  { id:'CC08', type:'COCA_COLA', desc:'Enner Valencia' },
+  { id:'CC09', type:'COCA_COLA', desc:'Gabriel Magalhães' },
+  { id:'CC10', type:'COCA_COLA', desc:'Virgil van Dijk' },
+  { id:'CC11', type:'COCA_COLA', desc:'Alphonso Davies' },
+  { id:'CC12', type:'COCA_COLA', desc:'Emiliano Martínez' },
+  { id:'CC13', type:'COCA_COLA', desc:'Raúl Jiménez' },
+  { id:'CC14', type:'COCA_COLA', desc:'Lautaro Martínez' },
 ];
+
+const TEAM_FLAGS = {
+  MEX:'🇲🇽', RSA:'🇿🇦', KOR:'🇰🇷', CZE:'🇨🇿',
+  CAN:'🇨🇦', BIH:'🇧🇦', QAT:'🇶🇦', SUI:'🇨🇭',
+  BRA:'🇧🇷', MAR:'🇲🇦', HAI:'🇭🇹', SCO:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+  USA:'🇺🇸', PAR:'🇵🇾', AUS:'🇦🇺', TUR:'🇹🇷',
+  GER:'🇩🇪', CUW:'🇨🇼', CIV:'🇨🇮', ECU:'🇪🇨',
+  NED:'🇳🇱', JPN:'🇯🇵', SWE:'🇸🇪', TUN:'🇹🇳',
+  BEL:'🇧🇪', EGY:'🇪🇬', IRN:'🇮🇷', NZL:'🇳🇿',
+  ESP:'🇪🇸', CPV:'🇨🇻', SAU:'🇸🇦', URU:'🇺🇾',
+  FRA:'🇫🇷', SEN:'🇸🇳', IRQ:'🇮🇶', NOR:'🇳🇴',
+  ARG:'🇦🇷', ALG:'🇩🇿', AUT:'🇦🇹', JOR:'🇯🇴',
+  POR:'🇵🇹', COD:'🇨🇩', UZB:'🇺🇿', COL:'🇨🇴',
+  ENG:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', CRO:'🇭🇷', GHA:'🇬🇭', PAN:'🇵🇦',
+};
 
 // Build DB once
 function buildStickerDB() {
@@ -1606,7 +2145,7 @@ function buildStickerDB() {
 }
 
 const STICKER_DB = buildStickerDB();
-console.assert(STICKER_DB.length === 980, `DB tiene ${STICKER_DB.length} fichas, esperado 980`);
+console.assert(STICKER_DB.length === 994, `DB tiene ${STICKER_DB.length} fichas, esperado 994`);
 
 // Quick lookup map
 const DB_MAP = {};
@@ -1629,6 +2168,7 @@ const state = {
   activeTeam: 'SPECIAL',
   filter: 'all',
   searchQuery: '',
+  gvFilter: 'all',
 };
 
 function initStickers() {
@@ -1651,9 +2191,9 @@ function saveState() {
 
 function cycleStatus(id) {
   const s = state.stickers[id];
-  if (s.status === 'missing')  { s.status = 'owned';    s.qty = 1; }
+  if (s.status === 'missing')       { s.status = 'owned';    s.qty = 1; }
   else if (s.status === 'owned')    { s.status = 'repeated'; s.qty = 2; }
-  else                              { s.status = 'missing';  s.qty = 0; }
+  else                              { s.status = 'owned';    s.qty = 1; }  // repeated → owned (no pierde la ficha)
   saveState();
   refreshCard(id);
   updateStatsBar();
@@ -1668,11 +2208,19 @@ function cycleStatus(id) {
 function adjustQty(id, delta) {
   const s = state.stickers[id];
   if (s.status !== 'repeated') return;
-  s.qty = Math.max(2, (s.qty || 2) + delta);
+  const newQty = (s.qty || 2) + delta;
+  if (newQty <= 1) {
+    s.status = 'owned';
+    s.qty = 1;
+  } else {
+    s.qty = newQty;
+  }
   saveState();
   refreshCard(id);
   updateStatsBar();
+  updateSidebarProgress(DB_MAP[id]?.teamCode || state.activeTeam);
   updateRepBadge();
+  if (state.activeTeam === 'REPEATED') renderRepeated();
 }
 
 function updateRepBadge() {
@@ -1698,6 +2246,7 @@ const TYPE_ICON = {
   PLAYER:     '⚽',
   INTRO_FOIL: '✨',
   WC_HISTORY: '🏆',
+  COCA_COLA:  '🥤',
 };
 const TYPE_LABEL = {
   BADGE_FOIL: 'Escudo (Foil)',
@@ -1705,6 +2254,7 @@ const TYPE_LABEL = {
   PLAYER:     'Jugador',
   INTRO_FOIL: 'Introducción (Foil)',
   WC_HISTORY: 'Historia del Mundial',
+  COCA_COLA:  'Coca-Cola',
 };
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1725,6 +2275,9 @@ function renderSidebar() {
   html += `<div class="sidebar-nav-pill ${state.activeTeam === 'REPEATED' ? 'active' : ''}" onclick="navigateTo('REPEATED')" id="nav-REPEATED">
     <span class="pill-icon">🔄</span> Repetidas
     <span class="pill-badge" id="nav-rep-badge">0</span>
+  </div>`;
+  html += `<div class="sidebar-nav-pill ${state.activeTeam === 'FIXTURES' ? 'active' : ''}" onclick="navigateTo('FIXTURES')" id="nav-FIXTURES">
+    <span class="pill-icon">⚽</span> Fixture / Pronósticos
   </div>`;
 
   // Special
@@ -1750,6 +2303,7 @@ function renderSidebar() {
   // CSV section at bottom — visible on mobile only (desktop has these in header)
   html += `<div class="sidebar-csv-section">
     <div class="sidebar-csv-title">Datos</div>
+    <button class="sidebar-csv-btn" style="color:#58a6ff;border-color:#388bfd" onclick="openTrade();toggleSidebar()">🔄 Intercambios</button>
     <button class="sidebar-csv-btn" onclick="exportCSV();toggleSidebar()">⬇ Exportar CSV</button>
     <label class="sidebar-csv-btn">
       ⬆ Importar CSV
@@ -1796,7 +2350,7 @@ function updateAllSidebarProgress() {
 //  RENDER TEAM VIEW
 // ═══════════════════════════════════════════════════════════════════
 
-const SPECIAL_VIEWS = ['DASHBOARD', 'REPEATED', 'GROUPS_VIEW'];
+const SPECIAL_VIEWS = ['DASHBOARD', 'REPEATED', 'GROUPS_VIEW', 'FIXTURES'];
 
 function setView(which) {
   document.getElementById('sticker-grid').style.display    = which === 'grid'        ? '' : 'none';
@@ -1804,10 +2358,13 @@ function setView(which) {
   document.getElementById('dashboard-view').style.display  = which === 'dashboard'   ? 'block' : 'none';
   document.getElementById('groups-view').style.display     = which === 'groups'      ? 'block' : 'none';
   document.getElementById('repeated-view').style.display   = which === 'repeated'    ? 'block' : 'none';
+  document.getElementById('fixtures-view').style.display   = which === 'fixtures'    ? 'block' : 'none';
   document.querySelectorAll('.filter-btn').forEach(b => b.style.visibility = which === 'grid' ? '' : 'hidden');
 }
 
 function navigateTo(teamCode) {
+  const _oldFooter = document.getElementById('team-nav-footer');
+  if (_oldFooter) _oldFooter.remove();
   state.activeTeam = teamCode;
   state.searchQuery = '';
   const si = document.getElementById('search-input');
@@ -1836,6 +2393,7 @@ function navigateTo(teamCode) {
   if (teamCode === 'DASHBOARD')   { setView('dashboard'); renderDashboard();   updateTeamHeaderSpecial('📊', 'Dashboard', ''); return; }
   if (teamCode === 'GROUPS_VIEW') { setView('groups');   renderGroupsView();  updateTeamHeaderSpecial('🌍', 'Por Grupos', ''); return; }
   if (teamCode === 'REPEATED')    { setView('repeated'); renderRepeated();    updateTeamHeaderSpecial('🔄', 'Fichas Repetidas', ''); return; }
+  if (teamCode === 'FIXTURES')    { setView('fixtures'); renderFixturesView(); updateTeamHeaderSpecial('⚽', 'Fixture & Pronósticos', ''); return; }
 
   setView('grid');
   renderTeamView();
@@ -1843,7 +2401,7 @@ function navigateTo(teamCode) {
 }
 
 function updateBottomNav(teamCode) {
-  const views = ['DASHBOARD', 'GROUPS_VIEW', 'REPEATED'];
+  const views = ['DASHBOARD', 'GROUPS_VIEW', 'REPEATED', 'FIXTURES'];
   views.forEach(v => {
     const btn = document.getElementById(`bnav-${v}`);
     if (btn) btn.classList.toggle('active', teamCode === v);
@@ -1887,22 +2445,24 @@ function renderTeamView() {
   // Grid
   const grid = document.getElementById('sticker-grid');
   grid.innerHTML = stickers.map(s => cardHTML(s)).join('');
+  appendTeamNavFooter();
 }
 
 function cardHTML(s) {
   const st = state.stickers[s.id] || { status: 'missing', qty: 0 };
-  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY';
+  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY' || s.type === 'COCA_COLA';
   const classes = [
     'sticker-card',
     `status-${st.status}`,
     isFoil ? 'foil' : '',
   ].filter(Boolean).join(' ');
 
-  const dupBadge = `<div class="dup-badge">×${st.qty}</div>`;
+  const extras = Math.max(0, (st.qty || 1) - 1);
+  const dupBadge = `<div class="dup-badge">×${extras}</div>`;
   const qtyCtrl = `<div class="qty-controls">
-    <button class="qty-btn" onclick="event.stopPropagation();adjustQty('${s.id}',-1)">−</button>
-    <span class="qty-val">${st.qty}</span>
-    <button class="qty-btn" onclick="event.stopPropagation();adjustQty('${s.id}',1)">+</button>
+    <button class="qty-btn" onclick="event.stopPropagation();adjustQty('${s.id}',-1)" title="Quitar uno">−</button>
+    <span class="qty-val">${extras}</span>
+    <button class="qty-btn" onclick="event.stopPropagation();adjustQty('${s.id}',1)" title="Agregar uno">+</button>
   </div>`;
 
   return `<div class="${classes}" data-id="${s.id}" onclick="cycleStatus('${s.id}')">
@@ -1920,7 +2480,7 @@ function refreshCard(id) {
   if (!el) return;
   const s = DB_MAP[id];
   const st = state.stickers[id];
-  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY';
+  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY' || s.type === 'COCA_COLA';
 
   el.className = ['sticker-card', `status-${st.status}`, isFoil ? 'foil' : ''].filter(Boolean).join(' ');
   if (state.filter !== 'all') {
@@ -1928,11 +2488,12 @@ function refreshCard(id) {
     el.classList.toggle('hidden-card', state.filter !== 'all' && st.status !== state.filter);
   }
 
+  const extras = Math.max(0, (st.qty || 1) - 1);
   const dupBadge = el.querySelector('.dup-badge');
-  if (dupBadge) dupBadge.textContent = `×${st.qty}`;
+  if (dupBadge) dupBadge.textContent = `×${extras}`;
 
   const qtyVal = el.querySelector('.qty-val');
-  if (qtyVal) qtyVal.textContent = st.qty;
+  if (qtyVal) qtyVal.textContent = extras;
 
   checkEmptyState();
 }
@@ -2540,11 +3101,11 @@ function renderDashboard() {
 
 function gvMiniCardHTML(s) {
   const st = state.stickers[s.id] || { status: 'missing', qty: 0 };
-  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY';
+  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY' || s.type === 'COCA_COLA';
   const cls = ['gv-mini-card', `status-${st.status}`, isFoil ? 'foil' : ''].filter(Boolean).join(' ');
   const icon = TYPE_ICON[s.type] || '⚽';
   const shortName = s.desc.split(' ').slice(-1)[0]; // last word (surname)
-  return `<div class="${cls}" data-id="${s.id}" onclick="gvCycleStatus('${s.id}')" title="${s.id} · ${s.desc}${st.status==='repeated'?' (×'+st.qty+')':''}">
+  return `<div class="${cls}" data-id="${s.id}" onclick="gvCycleStatus('${s.id}')" title="${s.id} · ${s.desc}${st.status==='repeated'?' (×'+(st.qty-1)+' extra)':''}">
     <div class="gv-rep-dot"></div>
     <div class="gv-icon">${icon}</div>
     <div class="gv-num">${s.id.replace(/[A-Z]+/,'')}</div>
@@ -2559,14 +3120,37 @@ function gvCycleStatus(id) {
   if (!el) return;
   const s = DB_MAP[id];
   const st = state.stickers[id];
-  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY';
+  const isFoil = s.type === 'BADGE_FOIL' || s.type === 'INTRO_FOIL' || s.type === 'WC_HISTORY' || s.type === 'COCA_COLA';
   el.className = ['gv-mini-card', `status-${st.status}`, isFoil ? 'foil' : ''].filter(Boolean).join(' ');
-  el.title = `${s.id} · ${s.desc}${st.status==='repeated'?' (×'+st.qty+')':''}`;
+  el.title = `${s.id} · ${s.desc}${st.status==='repeated'?' (×'+(st.qty-1)+' extra)':''}`;
   // Update team header bar + pct in this group panel
   refreshGroupTeamBar(s.teamCode);
 }
 
 function refreshGroupTeamBar(teamCode) {
+  // Special stickers: refresh both sub-panels and the header
+  if (teamCode === 'SPECIAL') {
+    const specialStickers = STICKER_DB.filter(s => s.teamCode === 'SPECIAL');
+    const spOwned = specialStickers.filter(s => state.stickers[s.id]?.status !== 'missing').length;
+    const spPct = Math.round((spOwned / specialStickers.length) * 100);
+    const spMeta = document.getElementById('gv-sp-meta');
+    const spPctEl = document.getElementById('gv-sp-pct');
+    if (spMeta) spMeta.textContent = `${spOwned} / ${specialStickers.length} fichas`;
+    if (spPctEl) spPctEl.textContent = spPct + '%';
+    const spTypeMap = { 'Introducción': 'INTRO_FOIL', 'Historia del Mundial': 'WC_HISTORY', 'Coca-Cola': 'COCA_COLA' };
+    ['Introducción', 'Historia del Mundial', 'Coca-Cola'].forEach(label => {
+      const type = spTypeMap[label];
+      const sub = specialStickers.filter(s => s.type === type);
+      const subOwned = sub.filter(s => state.stickers[s.id]?.status !== 'missing').length;
+      const subPct = Math.round((subOwned / sub.length) * 100);
+      const subPctEl = document.querySelector(`#groups-view .gv-specials-subpct[data-spgroup="${label}"]`);
+      const subFill  = document.querySelector(`#groups-view .gv-specials-bar-fill[data-spgroup="${label}"]`);
+      if (subPctEl) subPctEl.textContent = subPct + '%';
+      if (subFill)  subFill.style.width = subPct + '%';
+    });
+    return;
+  }
+
   const teamStickers = STICKER_DB.filter(s => s.teamCode === teamCode);
   const owned = teamStickers.filter(s => state.stickers[s.id]?.status !== 'missing').length;
   const pct = Math.round((owned / teamStickers.length) * 100);
@@ -2591,10 +3175,83 @@ function refreshGroupsView(teamCode) {
   if (teamCode) refreshGroupTeamBar(teamCode);
 }
 
+function setGVFilter(f) {
+  state.gvFilter = f;
+  const gv = document.getElementById('groups-view');
+  gv.classList.remove('filter-missing', 'filter-owned', 'filter-repeated');
+  if (f !== 'all') gv.classList.add('filter-' + f);
+  document.querySelectorAll('.gv-filter-btn').forEach(b => {
+    const isActive = b.dataset.filter === f;
+    b.classList.toggle('active', isActive && f === 'all');
+    b.classList.toggle('active-missing',  isActive && f === 'missing');
+    b.classList.toggle('active-owned',    isActive && f === 'owned');
+    b.classList.toggle('active-repeated', isActive && f === 'repeated');
+  });
+}
+
 function renderGroupsView() {
   const el = document.getElementById('groups-view');
-  let html = '';
+  const f = state.gvFilter;
 
+  // ── Filter bar ──
+  const filters = [
+    { key: 'all',      label: 'Todos' },
+    { key: 'missing',  label: '⬜ Faltantes' },
+    { key: 'owned',    label: '✅ Coleccionadas' },
+    { key: 'repeated', label: '🔁 Repetidas' },
+  ];
+  const filterHTML = `<div class="gv-filter-bar">${
+    filters.map(fi => {
+      const isActive = fi.key === f;
+      let cls = 'gv-filter-btn';
+      if (isActive && fi.key === 'all')      cls += ' active';
+      if (isActive && fi.key === 'missing')  cls += ' active-missing';
+      if (isActive && fi.key === 'owned')    cls += ' active-owned';
+      if (isActive && fi.key === 'repeated') cls += ' active-repeated';
+      return `<button class="${cls}" data-filter="${fi.key}" onclick="setGVFilter('${fi.key}')">${fi.label}</button>`;
+    }).join('')
+  }</div>`;
+
+  // ── Specials block ──
+  const specialStickers = STICKER_DB.filter(s => s.teamCode === 'SPECIAL');
+  const spOwned = specialStickers.filter(s => state.stickers[s.id]?.status !== 'missing').length;
+  const spPct = Math.round((spOwned / specialStickers.length) * 100);
+  const intro   = specialStickers.filter(s => s.type === 'INTRO_FOIL');
+  const history = specialStickers.filter(s => s.type === 'WC_HISTORY');
+
+  const cocacola = specialStickers.filter(s => s.type === 'COCA_COLA');
+
+  function spSubPanel(label, icon, stickers) {
+    const owned = stickers.filter(s => state.stickers[s.id]?.status !== 'missing').length;
+    const pct = Math.round((owned / stickers.length) * 100);
+    return `<div class="gv-specials-subpanel">
+      <div class="gv-specials-subheader" onclick="navigateTo('SPECIAL')">
+        <span>${icon} ${label}</span>
+        <span class="gv-specials-subpct" data-spgroup="${label}">${pct}%</span>
+      </div>
+      <div class="gv-specials-bar">
+        <div class="gv-specials-bar-fill" data-spgroup="${label}" style="width:${pct}%"></div>
+      </div>
+      <div class="gv-sticker-mini-grid">${stickers.map(s => gvMiniCardHTML(s)).join('')}</div>
+    </div>`;
+  }
+
+  const specialsHTML = `<div class="gv-specials-panel">
+    <div class="gv-specials-header" onclick="navigateTo('SPECIAL')">
+      <span style="font-size:16px">✨</span>
+      <span class="gv-specials-title">Fichas Especiales</span>
+      <span class="gv-specials-meta" id="gv-sp-meta">${spOwned} / ${specialStickers.length} fichas</span>
+      <span class="gv-specials-pct" id="gv-sp-pct">${spPct}%</span>
+    </div>
+    <div class="gv-specials-grid">
+      ${spSubPanel('Introducción', '✨', intro)}
+      ${spSubPanel('Historia del Mundial', '🏆', history)}
+      ${spSubPanel('Coca-Cola', '🥤', cocacola)}
+    </div>
+  </div>`;
+
+  // ── Groups blocks ──
+  let groupsHTML = '';
   Object.entries(GROUPS).forEach(([g, gData]) => {
     const gStickers = STICKER_DB.filter(s => gData.teams.some(t => t.code === s.teamCode));
     const gOwned = gStickers.filter(s => state.stickers[s.id]?.status !== 'missing').length;
@@ -2622,7 +3279,7 @@ function renderGroupsView() {
       </div>`;
     });
 
-    html += `<div class="gv-group-block">
+    groupsHTML += `<div class="gv-group-block">
       <div class="gv-group-header" style="border-left-color:${gData.color}">
         <span style="font-size:14px">●</span>
         <span class="gv-group-title" style="color:${gData.color}">${gData.label}</span>
@@ -2633,7 +3290,10 @@ function renderGroupsView() {
     </div>`;
   });
 
-  el.innerHTML = html;
+  el.innerHTML = filterHTML + specialsHTML + groupsHTML;
+
+  // Re-apply active filter class after re-render
+  if (f !== 'all') el.classList.add('filter-' + f);
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -2668,7 +3328,7 @@ function renderRepeated() {
       <div class="rep-chip" onclick="navigateTo('${code}')">
         <span class="rep-chip-id">${s.id}</span>
         <span class="rep-chip-name">${s.desc}</span>
-        <span class="rep-chip-qty">×${s.qty}</span>
+        <span class="rep-chip-qty">×${s.qty - 1}</span>
       </div>`).join('');
     return `<div class="rep-team-block">
       <div class="rep-team-header" style="border-left-color:${color}">
@@ -2686,6 +3346,7 @@ function renderRepeated() {
       <div class="rep-hero-chip orange"><strong>${totalFichas}</strong>fichas repetidas</div>
       <div class="rep-hero-chip blue"><strong>${totalExtras}</strong>copias para intercambiar</div>
       <div class="rep-hero-chip"><strong>${sorted.length}</strong>selecciones con repetidas</div>
+      <button class="report-reset-btn" style="display:block;margin-left:auto" onclick="resetRepeatedToOwned()">↩ Restaurar repetidos a 1</button>
     </div>
     ${blocks}
   `;
@@ -2730,93 +3391,102 @@ function showToast(msg, type = '') {
 let currentReportType = 'repeated';
 
 function generateRepeatedReport() {
-  const sections = [];
   let grandExtras = 0;
+  let bodyHTML = '';
 
   // Especiales
   const specRep = SPECIALS.filter(s => state.stickers[s.id]?.status === 'repeated');
   if (specRep.length > 0) {
     const extras = specRep.reduce((n, s) => n + state.stickers[s.id].qty - 1, 0);
-    const ids = specRep.map(s => {
-      const tradeable = state.stickers[s.id].qty - 1;
-      return tradeable > 1 ? `${s.id} (×${tradeable})` : s.id;
-    }).join(', ');
     grandExtras += extras;
-    sections.push(`⚽ Especiales (FWC) — ${extras}\n${ids}`);
+    bodyHTML += `<div class="rc-specials-section">
+      <div class="rc-specials-hdr">✨ Especiales <span class="rc-sub">${extras} extra${extras !== 1 ? 's' : ''}</span></div>
+      <div class="rc-specials-ids">${specRep.map(s => s.id).join(', ')}</div>
+    </div>`;
   }
 
-  // Equipos en orden de grupos
   Object.entries(GROUPS).forEach(([g, gData]) => {
+    let teamsHTML = '';
     gData.teams.forEach(team => {
       const repStickers = STICKER_DB.filter(s =>
         s.teamCode === team.code && state.stickers[s.id]?.status === 'repeated'
       );
       if (repStickers.length === 0) return;
-      const extras = repStickers.reduce((n, s) => n + state.stickers[s.id].qty - 1, 0);
-      const ids = repStickers.map(s => {
-        const tradeable = state.stickers[s.id].qty - 1;
-        return tradeable > 1 ? `${s.id} (×${tradeable})` : s.id;
-      }).join(', ');
-      grandExtras += extras;
-      sections.push(`⚽ ${team.nameEs} (${team.code}) — ${extras}\n${ids}`);
+      grandExtras += repStickers.reduce((n, s) => n + state.stickers[s.id].qty - 1, 0);
+      const flag = TEAM_FLAGS[team.code] || '🏳️';
+      const nums = repStickers.map(s => s.id.slice(team.code.length)).join(', ');
+      teamsHTML += `<div class="rc-team-row">${flag} <strong>${team.nameEs}</strong>: <span class="rc-team-ids">${nums}</span></div>`;
     });
+    if (teamsHTML) {
+      bodyHTML += `<div class="rc-group-block">
+        <div class="rc-group-hdr" style="color:${gData.color};border-left-color:${gData.color}">${gData.label}</div>
+        ${teamsHTML}
+      </div>`;
+    }
   });
 
-  if (sections.length === 0) {
-    return '🎉 ¡No tienes láminas repetidas!\n\nMarca láminas como repetidas haciendo doble clic en ellas.';
+  if (!bodyHTML) {
+    return `<div class="rc-empty"><span class="rc-empty-icon">🎉</span>¡No tienes láminas repetidas!<br><small>Marca láminas como repetidas haciendo doble clic en ellas.</small></div>`;
   }
 
-  return [
-    '🔁 Mis láminas repetidas — FIFA World Cup 2026',
-    `Tengo ${grandExtras} láminas para intercambiar:\n`,
-    ...sections,
-  ].join('\n\n');
+  return `<div class="rc-title">🔁 Mis láminas repetidas — FIFA World Cup 2026</div>
+    <div class="rc-summary">Tengo <strong>${grandExtras}</strong> lámina${grandExtras !== 1 ? 's' : ''} para intercambiar</div>
+    ${bodyHTML}`;
 }
 
 function generateMissingReport() {
-  const sections = [];
   let grandMissing = 0;
+  let bodyHTML = '';
 
   // Especiales
   const specMiss = SPECIALS.filter(s => !state.stickers[s.id] || state.stickers[s.id].status === 'missing');
   if (specMiss.length > 0) {
     grandMissing += specMiss.length;
-    sections.push(`⚽ Especiales (FWC) — ${specMiss.length}\n${specMiss.map(s => s.id).join(', ')}`);
+    bodyHTML += `<div class="rc-specials-section">
+      <div class="rc-specials-hdr">✨ Especiales <span class="rc-sub">${specMiss.length} faltante${specMiss.length !== 1 ? 's' : ''}</span></div>
+      <div class="rc-specials-ids">${specMiss.map(s => s.id).join(', ')}</div>
+    </div>`;
   }
 
-  // Equipos en orden de grupos
   Object.entries(GROUPS).forEach(([g, gData]) => {
+    let teamsHTML = '';
     gData.teams.forEach(team => {
       const missStickers = STICKER_DB.filter(s =>
         s.teamCode === team.code && (!state.stickers[s.id] || state.stickers[s.id].status === 'missing')
       );
       if (missStickers.length === 0) return;
       grandMissing += missStickers.length;
-      sections.push(`⚽ ${team.nameEs} (${team.code}) — ${missStickers.length}\n${missStickers.map(s => s.id).join(', ')}`);
+      const flag = TEAM_FLAGS[team.code] || '🏳️';
+      const nums = missStickers.map(s => s.id.slice(team.code.length)).join(', ');
+      teamsHTML += `<div class="rc-team-row">${flag} <strong>${team.nameEs}</strong>: <span class="rc-team-ids">${nums}</span></div>`;
     });
+    if (teamsHTML) {
+      bodyHTML += `<div class="rc-group-block">
+        <div class="rc-group-hdr" style="color:${gData.color};border-left-color:${gData.color}">${gData.label}</div>
+        ${teamsHTML}
+      </div>`;
+    }
   });
 
-  if (sections.length === 0) {
-    return '🏆 ¡Álbum completado!\n\nTienes todas las láminas del Mundial 2026.';
+  if (!bodyHTML) {
+    return `<div class="rc-empty"><span class="rc-empty-icon">🏆</span>¡Álbum completado!<br><small>Tienes todas las láminas del Mundial 2026.</small></div>`;
   }
 
-  return [
-    '📋 Mis láminas faltantes — FIFA World Cup 2026',
-    `Me faltan ${grandMissing} láminas:\n`,
-    ...sections,
-  ].join('\n\n');
+  return `<div class="rc-title">📋 Mis láminas faltantes — FIFA World Cup 2026</div>
+    <div class="rc-summary">Me faltan <strong>${grandMissing}</strong> lámina${grandMissing !== 1 ? 's' : ''}</div>
+    ${bodyHTML}`;
 }
 
 function showReport(type) {
   currentReportType = type;
-  const text = type === 'repeated' ? generateRepeatedReport() : generateMissingReport();
-  document.getElementById('report-textarea').value = text;
+  const html = type === 'repeated' ? generateRepeatedReport() : generateMissingReport();
+  document.getElementById('report-textarea').innerHTML = html;
   document.getElementById('tab-repeated').classList.toggle('active', type === 'repeated');
   document.getElementById('tab-missing').classList.toggle('active', type === 'missing');
-  // Mostrar botón compartir solo si la API está disponible
   document.getElementById('report-share-btn').style.display = navigator.share ? 'block' : 'none';
+  const rrBtn = document.getElementById('report-reset-btn');
+  if (rrBtn) rrBtn.style.display = type === 'repeated' ? 'block' : 'none';
   document.getElementById('report-modal').classList.add('open');
-  // Posicionar cursor al inicio
   setTimeout(() => { document.getElementById('report-textarea').scrollTop = 0; }, 0);
 }
 
@@ -2829,20 +3499,19 @@ function closeReport() {
 }
 
 async function copyReport() {
-  const text = document.getElementById('report-textarea').value;
+  const el = document.getElementById('report-textarea');
+  const text = el.innerText || el.textContent;
   try {
     await navigator.clipboard.writeText(text);
     showToast('¡Copiado al portapapeles! Pégalo en WhatsApp, Telegram, etc.', 'success');
   } catch {
-    // Fallback para browsers sin Clipboard API
-    document.getElementById('report-textarea').select();
-    document.execCommand('copy');
-    showToast('¡Copiado!', 'success');
+    showToast('No se pudo copiar. Selecciona el texto manualmente.', 'error');
   }
 }
 
 async function shareReport() {
-  const text = document.getElementById('report-textarea').value;
+  const el = document.getElementById('report-textarea');
+  const text = el.innerText || el.textContent;
   try {
     await navigator.share({ text });
   } catch {}
@@ -2850,7 +3519,7 @@ async function shareReport() {
 
 // Cerrar con Escape
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeReport();
+  if (e.key === 'Escape') { closeReport(); closeFxProfileModal(); closeTrade(); }
 });
 
 // ═══════════════════════════════════════════════════════════════════
@@ -2878,17 +3547,807 @@ function loadTheme() {
 }
 
 // ═══════════════════════════════════════════════════════════════════
+//  RESTAURAR REPETIDOS A 1
+// ═══════════════════════════════════════════════════════════════════
+
+function resetRepeatedToOwned() {
+  const ids = Object.keys(state.stickers).filter(id => state.stickers[id].status === 'repeated');
+  if (ids.length === 0) { showToast('No hay fichas repetidas.', ''); return; }
+  if (!confirm(`¿Restaurar ${ids.length} ficha${ids.length > 1 ? 's' : ''} repetida${ids.length > 1 ? 's' : ''} a "coleccionada × 1"?\n\nLas fichas quedan como obtenidas pero sin repetición.`)) return;
+
+  ids.forEach(id => { state.stickers[id].status = 'owned'; state.stickers[id].qty = 1; });
+  saveState();
+  updateStatsBar();
+  updateAllSidebarProgress();
+  updateRepBadge();
+
+  if (state.activeTeam === 'DASHBOARD')        renderDashboard();
+  else if (state.activeTeam === 'GROUPS_VIEW') renderGroupsView();
+  else if (state.activeTeam === 'REPEATED')    renderRepeated();
+  else { renderTeamView(); applyFilter(); }
+
+  // Actualizar reporte si está abierto
+  if (document.getElementById('report-modal').classList.contains('open')) {
+    showReport(currentReportType);
+  }
+
+  showToast(`↩ ${ids.length} ficha${ids.length > 1 ? 's' : ''} restaurada${ids.length > 1 ? 's' : ''} a ×1.`, 'success');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  TEAM ORDER NAVIGATION (prev / next)
+// ═══════════════════════════════════════════════════════════════════
+
+const TEAM_ORDER = [
+  'SPECIAL',
+  ...Object.values(GROUPS).flatMap(g => g.teams.map(t => t.code))
+];
+
+function getTeamDisplayName(code) {
+  if (code === 'SPECIAL') return 'Fichas Especiales';
+  for (const gData of Object.values(GROUPS)) {
+    const team = gData.teams.find(t => t.code === code);
+    if (team) return team.nameEs;
+  }
+  return code;
+}
+
+function getAdjacentTeamCode(code, dir) {
+  const idx = TEAM_ORDER.indexOf(code);
+  if (idx === -1) return null;
+  const n = idx + dir;
+  return (n >= 0 && n < TEAM_ORDER.length) ? TEAM_ORDER[n] : null;
+}
+
+function appendTeamNavFooter() {
+  const code = state.activeTeam;
+  if (SPECIAL_VIEWS.includes(code)) return;
+  const prevCode = getAdjacentTeamCode(code, -1);
+  const nextCode = getAdjacentTeamCode(code, 1);
+
+  const footer = document.createElement('div');
+  footer.id = 'team-nav-footer';
+  footer.className = 'team-nav-footer';
+
+  const prevHTML = prevCode
+    ? `<button class="team-nav-btn" onclick="navigateTo('${prevCode}')">← ${getTeamDisplayName(prevCode)}</button>`
+    : `<span></span>`;
+  const nextHTML = nextCode
+    ? `<button class="team-nav-btn" onclick="navigateTo('${nextCode}')">${getTeamDisplayName(nextCode)} →</button>`
+    : `<span></span>`;
+
+  footer.innerHTML = prevHTML + nextHTML;
+  document.getElementById('content').appendChild(footer);
+}
+
+// ── Scroll wheel con acumulación de delta → transición suave ──
+(function () {
+  const content = document.getElementById('content');
+  const THRESHOLD = 180; // px de scroll acumulado necesarios para navegar
+  let wheelAccum = 0;
+  let navLock = false;
+  let idleTimer = null;
+
+  function resetWheel() {
+    wheelAccum = 0;
+    const footer = document.getElementById('team-nav-footer');
+    if (!footer) return;
+    footer.querySelectorAll('.team-nav-btn').forEach(b => {
+      b.classList.remove('nav-loading');
+      b.style.removeProperty('--p');
+    });
+  }
+
+  function highlightBtn(selector, pct) {
+    const footer = document.getElementById('team-nav-footer');
+    if (!footer) return;
+    const btn = footer.querySelector(selector);
+    if (!btn) return;
+    btn.classList.add('nav-loading');
+    btn.style.setProperty('--p', pct.toFixed(1) + '%');
+  }
+
+  content.addEventListener('wheel', e => {
+    const code = state.activeTeam;
+    if (SPECIAL_VIEWS.includes(code)) return;
+    if (navLock) { e.preventDefault(); return; }
+
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(resetWheel, 420);
+
+    if (e.deltaY > 0) {
+      const atBottom = content.scrollTop + content.clientHeight >= content.scrollHeight - 4;
+      if (!atBottom) { resetWheel(); return; }
+      const next = getAdjacentTeamCode(code, 1);
+      if (!next) return;
+      e.preventDefault();
+      wheelAccum += e.deltaY;
+      highlightBtn('.team-nav-btn:last-child', Math.min(100, (wheelAccum / THRESHOLD) * 100));
+      if (wheelAccum >= THRESHOLD) {
+        resetWheel();
+        navLock = true;
+        setTimeout(() => { navLock = false; }, 750);
+        navigateTo(next);
+      }
+    } else if (e.deltaY < 0) {
+      const atTop = content.scrollTop <= 4;
+      if (!atTop) { resetWheel(); return; }
+      const prev = getAdjacentTeamCode(code, -1);
+      if (!prev) return;
+      e.preventDefault();
+      wheelAccum += Math.abs(e.deltaY);
+      highlightBtn('.team-nav-btn:first-child', Math.min(100, (wheelAccum / THRESHOLD) * 100));
+      if (wheelAccum >= THRESHOLD) {
+        resetWheel();
+        navLock = true;
+        setTimeout(() => { navLock = false; }, 750);
+        navigateTo(prev);
+      }
+    } else {
+      resetWheel();
+    }
+  }, { passive: false });
+
+  // Touch swipe detection (mobile) — umbral más alto para evitar falsos positivos
+  let _ty = 0;
+  content.addEventListener('touchstart', e => { _ty = e.touches[0].clientY; }, { passive: true });
+  content.addEventListener('touchend', e => {
+    const code = state.activeTeam;
+    if (SPECIAL_VIEWS.includes(code)) return;
+    if (navLock) return;
+    const dy = _ty - e.changedTouches[0].clientY;
+    if (Math.abs(dy) < 90) return;
+    if (dy > 0) {
+      const atBottom = content.scrollTop + content.clientHeight >= content.scrollHeight - 20;
+      if (!atBottom) return;
+      const next = getAdjacentTeamCode(code, 1);
+      if (next) { navLock = true; setTimeout(() => { navLock = false; }, 750); navigateTo(next); }
+    } else {
+      const atTop = content.scrollTop <= 20;
+      if (!atTop) return;
+      const prev = getAdjacentTeamCode(code, -1);
+      if (prev) { navLock = true; setTimeout(() => { navLock = false; }, 750); navigateTo(prev); }
+    }
+  }, { passive: true });
+})();
+
+// ═══════════════════════════════════════════════════════════════════
+//  COUNTRY FLAGS
+// ═══════════════════════════════════════════════════════════════════
+
+const FLAGS = {
+  MEX:'🇲🇽', RSA:'🇿🇦', KOR:'🇰🇷', CZE:'🇨🇿',
+  CAN:'🇨🇦', BIH:'🇧🇦', QAT:'🇶🇦', SUI:'🇨🇭',
+  BRA:'🇧🇷', MAR:'🇲🇦', HAI:'🇭🇹', SCO:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+  USA:'🇺🇸', PAR:'🇵🇾', AUS:'🇦🇺', TUR:'🇹🇷',
+  GER:'🇩🇪', CUW:'🇨🇼', CIV:'🇨🇮', ECU:'🇪🇨',
+  NED:'🇳🇱', JPN:'🇯🇵', SWE:'🇸🇪', TUN:'🇹🇳',
+  BEL:'🇧🇪', EGY:'🇪🇬', IRN:'🇮🇷', NZL:'🇳🇿',
+  ESP:'🇪🇸', CPV:'🇨🇻', SAU:'🇸🇦', URU:'🇺🇾',
+  FRA:'🇫🇷', SEN:'🇸🇳', IRQ:'🇮🇶', NOR:'🇳🇴',
+  ARG:'🇦🇷', ALG:'🇩🇿', AUT:'🇦🇹', JOR:'🇯🇴',
+  POR:'🇵🇹', COD:'🇨🇩', UZB:'🇺🇿', COL:'🇨🇴',
+  ENG:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', CRO:'🇭🇷', GHA:'🇬🇭', PAN:'🇵🇦',
+};
+
+// ═══════════════════════════════════════════════════════════════════
+//  FIXTURES DATA
+// ═══════════════════════════════════════════════════════════════════
+
+const GROUP_FIXTURES = (() => {
+  const out = {};
+  Object.entries(GROUPS).forEach(([g, gd]) => {
+    const [t1, t2, t3, t4] = gd.teams.map(t => t.code);
+    out[g] = [
+      { id:`GS_${g}_1`, day:1, home:t1, away:t2 },
+      { id:`GS_${g}_2`, day:1, home:t3, away:t4 },
+      { id:`GS_${g}_3`, day:2, home:t1, away:t3 },
+      { id:`GS_${g}_4`, day:2, home:t2, away:t4 },
+      { id:`GS_${g}_5`, day:3, home:t1, away:t4 },
+      { id:`GS_${g}_6`, day:3, home:t2, away:t3 },
+    ];
+  });
+  return out;
+})();
+
+const KNOCKOUT_ROUNDS = [
+  { id:'R32', label:'Ronda de 32', icon:'⚽×32', matches:[
+    {id:'R32_1',  h:'1A', a:'2B'}, {id:'R32_2',  h:'1B', a:'2A'},
+    {id:'R32_3',  h:'1C', a:'2D'}, {id:'R32_4',  h:'1D', a:'2C'},
+    {id:'R32_5',  h:'1E', a:'2F'}, {id:'R32_6',  h:'1F', a:'2E'},
+    {id:'R32_7',  h:'1G', a:'2H'}, {id:'R32_8',  h:'1H', a:'2G'},
+    {id:'R32_9',  h:'1I', a:'2J'}, {id:'R32_10', h:'1J', a:'2I'},
+    {id:'R32_11', h:'1K', a:'2L'}, {id:'R32_12', h:'1L', a:'2K'},
+    {id:'R32_13', h:'3° (A/B/C/D) - 1', a:'3° (A/B/C/D) - 2'},
+    {id:'R32_14', h:'3° (E/F/G/H) - 1', a:'3° (E/F/G/H) - 2'},
+    {id:'R32_15', h:'3° (I/J/K/L) - 1', a:'3° (I/J/K/L) - 2'},
+    {id:'R32_16', h:'3° Mejor - 1',      a:'3° Mejor - 2'},
+  ]},
+  { id:'R16', label:'Octavos de Final', icon:'⚡×16', matches:[
+    {id:'R16_1', h:'G R32-1', a:'G R32-2'}, {id:'R16_2', h:'G R32-3', a:'G R32-4'},
+    {id:'R16_3', h:'G R32-5', a:'G R32-6'}, {id:'R16_4', h:'G R32-7', a:'G R32-8'},
+    {id:'R16_5', h:'G R32-9', a:'G R32-10'},{id:'R16_6', h:'G R32-11',a:'G R32-12'},
+    {id:'R16_7', h:'G R32-13',a:'G R32-14'},{id:'R16_8', h:'G R32-15',a:'G R32-16'},
+  ]},
+  { id:'QF', label:'Cuartos de Final', icon:'⚡', matches:[
+    {id:'QF_1', h:'G R16-1', a:'G R16-2'}, {id:'QF_2', h:'G R16-3', a:'G R16-4'},
+    {id:'QF_3', h:'G R16-5', a:'G R16-6'}, {id:'QF_4', h:'G R16-7', a:'G R16-8'},
+  ]},
+  { id:'SF', label:'Semifinales', icon:'🔥', matches:[
+    {id:'SF_1', h:'G QF-1', a:'G QF-2'}, {id:'SF_2', h:'G QF-3', a:'G QF-4'},
+  ]},
+  { id:'TP', label:'Tercer Puesto', icon:'🥉', matches:[
+    {id:'TP_1', h:'Perdedor SF-1', a:'Perdedor SF-2'},
+  ]},
+  { id:'FIN', label:'GRAN FINAL', icon:'🏆', matches:[
+    {id:'FIN_1', h:'Ganador SF-1', a:'Ganador SF-2'},
+  ]},
+];
+
+// ═══════════════════════════════════════════════════════════════════
+//  FIXTURE PROFILES STATE
+// ═══════════════════════════════════════════════════════════════════
+
+const FX_KEY = 'panini-wc2026-fx-v1';
+const fx = { profiles:{}, active:null, tab:'groups' };
+
+function fxSave() {
+  try { localStorage.setItem(FX_KEY, JSON.stringify({profiles:fx.profiles, active:fx.active})); } catch {}
+}
+
+function fxLoad() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FX_KEY));
+    if (raw?.profiles && Object.keys(raw.profiles).length > 0) {
+      fx.profiles = raw.profiles;
+      fx.active = raw.active && raw.profiles[raw.active] ? raw.active : Object.keys(raw.profiles)[0];
+      return;
+    }
+  } catch {}
+  const id = 'p_' + Date.now();
+  fx.profiles[id] = { id, name:'Mi Pronóstico', sealed:false, predictions:{} };
+  fx.active = id;
+  fxSave();
+}
+
+const fxGet = () => fx.profiles[fx.active] || null;
+
+function fxCreateProfile(name) {
+  if (Object.keys(fx.profiles).length >= 8) { showToast('Máximo 8 perfiles.','error'); return null; }
+  const id = 'p_' + Date.now();
+  fx.profiles[id] = { id, name:name.trim()||'Perfil', sealed:false, predictions:{} };
+  fx.active = id; fxSave(); return id;
+}
+
+function fxDeleteProfile(id) {
+  if (Object.keys(fx.profiles).length <= 1) { showToast('No puedes eliminar el único perfil.','error'); return; }
+  delete fx.profiles[id];
+  if (fx.active === id) fx.active = Object.keys(fx.profiles)[0];
+  fxSave();
+}
+
+function fxSealProfile(id) {
+  const p = fx.profiles[id]; if (!p || p.sealed) return;
+  p.sealed = true; fxSave();
+}
+
+function fxSetPred(matchId, hVal, aVal) {
+  const p = fxGet(); if (!p || p.sealed) return;
+  const h = (hVal===''||hVal===null||hVal===undefined) ? null : parseInt(hVal);
+  const a = (aVal===''||aVal===null||aVal===undefined) ? null : parseInt(aVal);
+  if (h===null && a===null) { delete p.predictions[matchId]; }
+  else { p.predictions[matchId] = {h, a}; }
+  fxSave();
+}
+
+// ─── Utils ───
+
+function getTeamNameFx(code) {
+  for (const gd of Object.values(GROUPS)) {
+    const t = gd.teams.find(t => t.code === code); if (t) return t.nameEs;
+  }
+  return code;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── Score input handler ───
+
+function onFxInput(el) {
+  let v = parseInt(el.value);
+  if (!isNaN(v)) { v = Math.max(0, Math.min(99, v)); el.value = v; }
+  const matchId = el.dataset.match;
+  const side = el.dataset.side;
+  const otherId = `fx_${side==='h'?'a':'h'}_${matchId}`;
+  const otherEl = document.getElementById(otherId);
+  const hVal = side==='h' ? el.value : (otherEl?.value ?? '');
+  const aVal = side==='a' ? el.value : (otherEl?.value ?? '');
+  fxSetPred(matchId, hVal, aVal);
+  el.classList.toggle('has-value', el.value!=='' && !isNaN(parseInt(el.value)));
+}
+
+// ─── Render Fixtures View ───
+
+function renderFixturesView() {
+  const view = document.getElementById('fixtures-view');
+  const p = fxGet();
+  if (!p) { view.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text2)">Sin perfiles. Recarga la página.</div>'; return; }
+
+  const profBar = `<div class="fx-profile-bar">
+    <span class="fx-profile-name">👤 ${escHtml(p.name)}</span>
+    ${p.sealed ? '<span class="sealed-badge">🔒 Sellado — Solo lectura</span>' : ''}
+    <button class="fx-action-btn" onclick="openFxProfileModal()">Cambiar perfil ▾</button>
+  </div>`;
+
+  const subTabs = `<div class="fx-sub-tabs">
+    <button class="fx-sub-tab${fx.tab==='groups'?' active':''}" onclick="setFxTab('groups')">⚽ Fase de Grupos</button>
+    <button class="fx-sub-tab${fx.tab==='knockout'?' active':''}" onclick="setFxTab('knockout')">⚡ Eliminatorias</button>
+  </div>`;
+
+  const actions = `<div class="fx-actions-bar">
+    <button class="fx-action-btn primary" onclick="exportFxCSV()">⬇ CSV</button>
+    <button class="fx-action-btn" onclick="copyFxClipboard()">📋 Copiar</button>
+    <button class="fx-action-btn" onclick="shareFx()">⬆ Compartir</button>
+    ${!p.sealed
+      ? `<button class="fx-action-btn seal" onclick="confirmSealFx()">🔒 Sellar Pronóstico</button>`
+      : `<button class="fx-action-btn sealed-active" disabled>🔒 Sellado</button>`}
+    <button class="fx-action-btn" onclick="openFxProfileModal()">👤 Perfiles</button>
+  </div>`;
+
+  const content = fx.tab==='groups' ? renderFxGroupStage(p) : renderFxKnockout(p);
+  view.innerHTML = profBar + subTabs + actions + content;
+}
+
+function setFxTab(tab) { fx.tab = tab; renderFixturesView(); }
+
+function renderFxGroupStage(p) {
+  return Object.entries(GROUPS).map(([g, gd]) => {
+    const matches = GROUP_FIXTURES[g];
+    const byDay = {1:[],2:[],3:[]};
+    matches.forEach(m => byDay[m.day].push(m));
+    const teamNames = gd.teams.map(t => t.nameEs).join(' · ');
+
+    let inner = '';
+    [1,2,3].forEach(day => {
+      inner += `<div class="fx-matchday-label">Jornada ${day}</div>`;
+      byDay[day].forEach(m => { inner += fxMatchRowHTML(m, p); });
+    });
+
+    return `<div class="fx-group-block${p.sealed?' group-sealed':''}">
+      <div class="fx-group-header" style="border-left-color:${gd.color}">
+        <span class="fx-group-title" style="color:${gd.color}">${gd.label}</span>
+        <span class="fx-group-teams">${teamNames}</span>
+        ${p.sealed ? '<span class="sealed-badge" style="flex-shrink:0">🔒</span>' : ''}
+      </div>
+      ${inner}
+    </div>`;
+  }).join('');
+}
+
+function fxMatchRowHTML(m, p) {
+  const pred = p.predictions[m.id];
+  const hv = (pred?.h !== null && pred?.h !== undefined) ? pred.h : '';
+  const av = (pred?.a !== null && pred?.a !== undefined) ? pred.a : '';
+  const hf = FLAGS[m.home] || '🏳️';
+  const af = FLAGS[m.away] || '🏳️';
+  const hn = getTeamNameFx(m.home);
+  const an = getTeamNameFx(m.away);
+  const ro = p.sealed ? ' readonly' : '';
+  const hCls = 'fx-score-input' + (hv !== '' ? ' has-value' : '');
+  const aCls = 'fx-score-input' + (av !== '' ? ' has-value' : '');
+  return `<div class="fx-match-row${p.sealed?' fx-sealed':''}">
+    <div class="fx-team"><span class="fx-team-flag">${hf}</span><span class="fx-team-name">${escHtml(hn)}</span></div>
+    <input type="number" class="${hCls}" id="fx_h_${m.id}" data-match="${m.id}" data-side="h" value="${hv}" min="0" max="99"${ro} oninput="onFxInput(this)">
+    <span class="fx-vs">-</span>
+    <input type="number" class="${aCls}" id="fx_a_${m.id}" data-match="${m.id}" data-side="a" value="${av}" min="0" max="99"${ro} oninput="onFxInput(this)">
+    <div class="fx-team away"><span class="fx-team-flag">${af}</span><span class="fx-team-name">${escHtml(an)}</span></div>
+  </div>`;
+}
+
+function renderFxKnockout(p) {
+  return KNOCKOUT_ROUNDS.map(round => {
+    const matches = round.matches.map(m => {
+      const pred = p.predictions[m.id];
+      const hv = (pred?.h !== null && pred?.h !== undefined) ? pred.h : '';
+      const av = (pred?.a !== null && pred?.a !== undefined) ? pred.a : '';
+      const ro = p.sealed ? ' readonly' : '';
+      const hCls = 'fx-score-input' + (hv !== '' ? ' has-value' : '');
+      const aCls = 'fx-score-input' + (av !== '' ? ' has-value' : '');
+      const hf = FLAGS[m.h] || '';
+      const af = FLAGS[m.a] || '';
+      return `<div class="fx-round-match${p.sealed?' fx-sealed':''}">
+        <div class="fx-team">${hf ? `<span class="fx-team-flag">${hf}</span>` : ''}<span class="fx-team-name" style="font-size:11px;color:var(--text2)">${escHtml(m.h)}</span></div>
+        <input type="number" class="${hCls}" id="fx_h_${m.id}" data-match="${m.id}" data-side="h" value="${hv}" min="0" max="99"${ro} oninput="onFxInput(this)">
+        <span class="fx-vs">-</span>
+        <input type="number" class="${aCls}" id="fx_a_${m.id}" data-match="${m.id}" data-side="a" value="${av}" min="0" max="99"${ro} oninput="onFxInput(this)">
+        <div class="fx-team away">${af ? `<span class="fx-team-flag">${af}</span>` : ''}<span class="fx-team-name" style="font-size:11px;color:var(--text2)">${escHtml(m.a)}</span></div>
+      </div>`;
+    }).join('');
+    return `<div class="fx-round-block${p.sealed?' group-sealed':''}">
+      <div class="fx-round-header">
+        <span>${round.icon}</span>
+        <span>${round.label}</span>
+        ${p.sealed ? '<span class="sealed-badge" style="margin-left:auto">🔒 Sellado</span>' : ''}
+      </div>
+      ${matches}
+    </div>`;
+  }).join('');
+}
+
+// ─── Profile Modal ───
+
+function openFxProfileModal() {
+  const modal = document.getElementById('fx-profile-modal');
+  if (!modal) return;
+  renderFxModalBody();
+  modal.classList.add('open');
+}
+
+function closeFxProfileModal() {
+  document.getElementById('fx-profile-modal')?.classList.remove('open');
+}
+
+function renderFxModalBody() {
+  const body = document.getElementById('fx-pmb-body');
+  if (!body) return;
+  const profiles = Object.values(fx.profiles);
+
+  const rows = profiles.map(p => {
+    const isActive = p.id === fx.active;
+    const pc = Object.keys(p.predictions).length;
+    return `<div class="pmb-profile-row">
+      <input class="pmb-profile-name-input" value="${escHtml(p.name)}" ${p.sealed?'readonly':''}
+        onchange="fxRename('${p.id}',this.value)" placeholder="Nombre">
+      <span class="pmb-pred-count">${pc} marcados</span>
+      ${p.sealed
+        ? `<span class="sealed-badge">🔒</span>`
+        : `<button class="pmb-btn seal-btn" onclick="confirmSealFxProfile('${p.id}')" title="Sellar este perfil">🔒</button>`}
+      <button class="pmb-btn${isActive?' active-btn':''}" onclick="fxSwitch('${p.id}')">${isActive?'✓ Activo':'Usar'}</button>
+      <button class="pmb-btn delete-btn" onclick="fxDeleteConfirm('${p.id}')" title="Eliminar perfil">✕</button>
+    </div>`;
+  }).join('');
+
+  body.innerHTML = rows + `<div class="pmb-add-row">
+    <input class="pmb-add-input" id="fx-new-name" placeholder="Nombre del nuevo perfil…" onkeydown="if(event.key==='Enter')fxAddFromModal()">
+    <button class="pmb-add-profile-btn" onclick="fxAddFromModal()">+ Agregar</button>
+  </div>`;
+}
+
+function fxAddFromModal() {
+  const inp = document.getElementById('fx-new-name');
+  if (!inp?.value.trim()) return;
+  const id = fxCreateProfile(inp.value.trim());
+  if (!id) return;
+  inp.value = '';
+  renderFxModalBody();
+  if (state.activeTeam === 'FIXTURES') renderFixturesView();
+}
+
+function fxRename(id, name) {
+  const p = fx.profiles[id]; if (!p || p.sealed) return;
+  p.name = name.trim() || 'Perfil'; fxSave();
+}
+
+function fxDeleteConfirm(id) {
+  const p = fx.profiles[id]; if (!p) return;
+  if (!confirm(`¿Eliminar "${p.name}"?\nSe borrarán todos sus pronósticos.`)) return;
+  fxDeleteProfile(id);
+  renderFxModalBody();
+  if (state.activeTeam === 'FIXTURES') renderFixturesView();
+}
+
+function fxSwitch(id) {
+  fx.active = id; fxSave();
+  renderFxModalBody();
+  if (state.activeTeam === 'FIXTURES') renderFixturesView();
+}
+
+function confirmSealFx() {
+  const p = fxGet(); if (!p || p.sealed) return;
+  const pc = Object.keys(p.predictions).length;
+  if (!confirm(`🔒 ¿Sellar el pronóstico "${p.name}"?\n\n${pc} resultado${pc!==1?'s':''} ingresado${pc!==1?'s':''}.\n\n⚠️ Una vez sellado, NO se podrá modificar nunca más.`)) return;
+  fxSealProfile(p.id);
+  if (state.activeTeam === 'FIXTURES') renderFixturesView();
+  showToast(`🔒 "${p.name}" sellado — inmutable.`, 'success');
+}
+
+function confirmSealFxProfile(id) {
+  const p = fx.profiles[id]; if (!p || p.sealed) return;
+  const pc = Object.keys(p.predictions).length;
+  if (!confirm(`🔒 ¿Sellar "${p.name}"?\n${pc} resultado${pc!==1?'s':''}.\n\n⚠️ Inmutable una vez sellado.`)) return;
+  fxSealProfile(id);
+  renderFxModalBody();
+  if (state.activeTeam === 'FIXTURES') renderFixturesView();
+  showToast(`🔒 "${p.name}" sellado.`, 'success');
+}
+
+// ─── Export / Share ───
+
+function generateFxText(profile) {
+  if (!profile) return '';
+  const L = [`⚽ Pronósticos Mundial 2026 — ${profile.name}${profile.sealed?' 🔒':''}`, ''];
+
+  L.push('FASE DE GRUPOS', '═'.repeat(42));
+  let hasGs = false;
+  Object.entries(GROUPS).forEach(([g, gd]) => {
+    const preds = GROUP_FIXTURES[g].filter(m => profile.predictions[m.id]);
+    if (!preds.length) return;
+    hasGs = true;
+    L.push('', `[ ${gd.label} ]`);
+    preds.forEach(m => {
+      const pr = profile.predictions[m.id];
+      const h = (pr.h !== null && pr.h !== undefined) ? pr.h : '?';
+      const a = (pr.a !== null && pr.a !== undefined) ? pr.a : '?';
+      L.push(`  ${FLAGS[m.home]||''} ${getTeamNameFx(m.home)}  ${h} - ${a}  ${getTeamNameFx(m.away)} ${FLAGS[m.away]||''}`);
+    });
+  });
+  if (!hasGs) L.push('', '(sin pronósticos de grupos)');
+
+  let hasKo = false;
+  const koLines = ['', 'ELIMINATORIAS', '═'.repeat(42)];
+  KNOCKOUT_ROUNDS.forEach(round => {
+    const preds = round.matches.filter(m => profile.predictions[m.id]);
+    if (!preds.length) return;
+    hasKo = true;
+    koLines.push('', `[ ${round.label} ]`);
+    preds.forEach(m => {
+      const pr = profile.predictions[m.id];
+      const h = (pr.h !== null && pr.h !== undefined) ? pr.h : '?';
+      const a = (pr.a !== null && pr.a !== undefined) ? pr.a : '?';
+      koLines.push(`  ${FLAGS[m.h]||''}${m.h}  ${h} - ${a}  ${m.a}${FLAGS[m.a]||''}`);
+    });
+  });
+  if (hasKo) L.push(...koLines);
+
+  return L.join('\n');
+}
+
+function generateFxCSV() {
+  const profiles = Object.values(fx.profiles);
+  const header = 'ronda,partido_id,local,visitante,' + profiles.map(p => `"${p.name.replace(/"/g,'""')}${p.sealed?' [SELLADO]':''}"`).join(',');
+  const rows = [header];
+
+  const all = [];
+  Object.entries(GROUP_FIXTURES).forEach(([g, ms]) => ms.forEach(m => all.push({round:GROUPS[g].label, id:m.id, h:m.home, a:m.away})));
+  KNOCKOUT_ROUNDS.forEach(r => r.matches.forEach(m => all.push({round:r.label, id:m.id, h:m.h, a:m.a})));
+
+  all.forEach(({round, id, h, a}) => {
+    const scores = profiles.map(p => {
+      const pr = p.predictions[id]; if (!pr) return '""';
+      const hv = (pr.h !== null && pr.h !== undefined) ? pr.h : '';
+      const av = (pr.a !== null && pr.a !== undefined) ? pr.a : '';
+      return `"${hv}-${av}"`;
+    }).join(',');
+    rows.push(`"${round}","${id}","${h}","${a}",${scores}`);
+  });
+  return '﻿' + rows.join('\n');
+}
+
+function exportFxCSV() {
+  const csv = generateFxCSV();
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `pronosticos-wc2026-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('CSV de pronósticos exportado.', 'success');
+}
+
+async function copyFxClipboard() {
+  const p = fxGet(); if (!p) return;
+  const text = generateFxText(p);
+  try { await navigator.clipboard.writeText(text); showToast('¡Copiado al portapapeles!', 'success'); }
+  catch { showToast('No se pudo copiar.', 'error'); }
+}
+
+async function shareFx() {
+  const p = fxGet(); if (!p) return;
+  const text = generateFxText(p);
+  if (navigator.share) { try { await navigator.share({text}); return; } catch {} }
+  await copyFxClipboard();
+}
+
+// ═══════════════════════════════════════════════════════════════════
 //  INIT
 // ═══════════════════════════════════════════════════════════════════
 
 loadTheme();
+fxLoad();
 initStickers();
 renderSidebar();
 navigateTo('DASHBOARD');
 updateStatsBar();
 updateRepBadge();
 restoreFileHandle();
+
+// ═══════════════════════════════════════════════════════════════════
+//  TRADE / INTERCAMBIO
+// ═══════════════════════════════════════════════════════════════════
+
+const tradeResults = { receive: null, give: null };
+
+function openTrade() {
+  document.getElementById('trade-modal').classList.add('open');
+}
+function closeTrade() {
+  document.getElementById('trade-modal').classList.remove('open');
+}
+
+// ── Parser: convierte texto pegado en un Set de IDs de fichas ──
+function parseStickersFromText(text) {
+  const found = new Set();
+  if (!text || !text.trim()) return found;
+
+  // Normaliza texto: minúsculas, sin acentos, sin emojis/símbolos
+  function norm(s) {
+    return s.toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^\w\s]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  // Paso 1: IDs directos en el texto — MEX1, KOR19, FWC00, CC01, etc.
+  const upper = text.toUpperCase().replace(/[^\w\s]/g, ' ');
+  const directRe = /\b([A-Z]{2,4})(\d{1,2})\b/g;
+  let m;
+  while ((m = directRe.exec(upper)) !== null) {
+    const id = m[1] + m[2];
+    if (DB_MAP[id]) found.add(id);
+  }
+
+  // Paso 2: "Nombre de selección: num1, num2, ..." por línea
+  const nameToCode = {};
+  Object.values(GROUPS).forEach(g => {
+    g.teams.forEach(t => {
+      nameToCode[norm(t.nameEs)] = t.code;
+      nameToCode[t.code.toLowerCase()] = t.code;
+    });
+  });
+
+  text.split(/[\n\r]+/).forEach(line => {
+    const ci = line.indexOf(':');
+    if (ci < 1) return;
+    const teamRaw = norm(line.slice(0, ci));
+    const numsRaw = line.slice(ci + 1);
+
+    let teamCode = nameToCode[teamRaw];
+    if (!teamCode) {
+      for (const [name, code] of Object.entries(nameToCode)) {
+        if (name.length > 2 && (teamRaw.includes(name) || name.includes(teamRaw))) {
+          teamCode = code; break;
+        }
+      }
+    }
+    if (!teamCode) return;
+
+    (numsRaw.match(/\d+/g) || []).forEach(n => {
+      const id = `${teamCode}${n}`;
+      if (DB_MAP[id]) found.add(id);
+    });
+  });
+
+  return found;
+}
+
+// ── Renderiza las coincidencias en el mismo formato que los reportes ──
+function renderTradeMatches(matchedIds, panel) {
+  if (matchedIds.size === 0) {
+    const msg = panel === 'receive'
+      ? 'Ninguna de sus repetidas está en tu lista de faltantes.'
+      : 'No tienes repetidas que le sirvan de sus faltantes.';
+    return `<div class="trade-no-match">😔 ${msg}</div>`;
+  }
+
+  const label = panel === 'receive' ? 'que puedes recibir' : 'que puedes dar';
+  let html = `<div class="trade-match-hdr ok">✅ <strong>${matchedIds.size}</strong> lámina${matchedIds.size !== 1 ? 's' : ''} ${label}</div>`;
+
+  // Especiales
+  const specMatches = SPECIALS.filter(s => matchedIds.has(s.id));
+  if (specMatches.length > 0) {
+    html += `<div class="rc-specials-section">
+      <div class="rc-specials-hdr">✨ Especiales <span class="rc-sub">${specMatches.length}</span></div>
+      <div class="rc-specials-ids">${specMatches.map(s => s.id).join(', ')}</div>
+    </div>`;
+  }
+
+  // Grupos
+  Object.entries(GROUPS).forEach(([g, gData]) => {
+    let teamsHTML = '';
+    gData.teams.forEach(team => {
+      const hits = STICKER_DB.filter(s => s.teamCode === team.code && matchedIds.has(s.id));
+      if (!hits.length) return;
+      const flag = TEAM_FLAGS[team.code] || '🏳️';
+      const nums = hits.map(s => s.id.slice(team.code.length)).join(', ');
+      teamsHTML += `<div class="rc-team-row">${flag} <strong>${team.nameEs}</strong>: <span class="rc-team-ids">${nums}</span></div>`;
+    });
+    if (teamsHTML) {
+      html += `<div class="rc-group-block">
+        <div class="rc-group-hdr" style="color:${gData.color};border-left-color:${gData.color}">${gData.label}</div>
+        ${teamsHTML}
+      </div>`;
+    }
+  });
+
+  return html;
+}
+
+// ── Analiza un panel y actualiza el balance ──
+function analyzeTrade(panel) {
+  const inputEl  = document.getElementById(`trade-input-${panel}`);
+  const resultEl = document.getElementById(`trade-result-${panel}`);
+  const text = inputEl.value.trim();
+
+  if (!text) {
+    resultEl.innerHTML = '<div class="trade-no-match">Pega texto en el campo de arriba para analizar.</div>';
+    return;
+  }
+
+  const parsed = parseStickersFromText(text);
+  if (parsed.size === 0) {
+    resultEl.innerHTML = '<div class="trade-no-match">⚠️ No se reconocieron fichas en el texto. Prueba con el formato del reporte o con códigos como MEX1, KOR3.</div>';
+    return;
+  }
+
+  const matched = new Set(
+    [...parsed].filter(id =>
+      panel === 'receive'
+        ? state.stickers[id]?.status === 'missing'
+        : state.stickers[id]?.status === 'repeated'
+    )
+  );
+
+  resultEl.innerHTML = renderTradeMatches(matched, panel);
+  tradeResults[panel] = matched.size;
+  updateTradeBalance();
+}
+
+// ── Actualiza la barra de balance cuando ambos paneles tienen resultado ──
+function updateTradeBalance() {
+  const bar = document.getElementById('trade-balance');
+  const cr  = document.getElementById('trade-chip-receive');
+  const cg  = document.getElementById('trade-chip-give');
+  const cv  = document.getElementById('trade-chip-verdict');
+
+  const hasAny = tradeResults.receive !== null || tradeResults.give !== null;
+  bar.style.display = hasAny ? 'flex' : 'none';
+
+  if (tradeResults.receive !== null) {
+    cr.textContent = `📥 Recibes ${tradeResults.receive}`;
+    cr.style.display = '';
+  }
+  if (tradeResults.give !== null) {
+    cg.textContent = `📤 Das ${tradeResults.give}`;
+    cg.style.display = '';
+  }
+
+  if (tradeResults.receive !== null && tradeResults.give !== null) {
+    const diff = tradeResults.receive - tradeResults.give;
+    cv.textContent = diff > 2 ? '✅ Favorable para ti'
+                   : diff < -2 ? '⚠️ Favorable para ellos'
+                   : '⚖️ Intercambio justo';
+    cv.style.display = '';
+  } else {
+    cv.style.display = 'none';
+  }
+}
 </script>
+
+<!-- FX PROFILE MODAL -->
+<div class="fx-profile-modal" id="fx-profile-modal" onclick="if(event.target===this)closeFxProfileModal()">
+  <div class="fx-pmb">
+    <div class="fx-pmb-header">
+      <span class="fx-pmb-title">👤 Gestionar Perfiles de Pronóstico</span>
+      <button class="fx-pmb-close" onclick="closeFxProfileModal()">✕</button>
+    </div>
+    <div class="fx-pmb-body" id="fx-pmb-body"></div>
+    <div class="fx-pmb-footer">
+      <button class="fx-pmb-all-export" onclick="exportFxCSV();closeFxProfileModal()">⬇ Exportar todos (CSV)</button>
+    </div>
+  </div>
+</div>
 
 <!-- BOTTOM NAV (mobile only) -->
 <nav id="bottom-nav">
@@ -2901,6 +4360,9 @@ restoreFileHandle();
   <button class="bnav-btn" id="bnav-REPEATED" onclick="navigateTo('REPEATED')">
     <span class="bnav-icon">🔄</span>Repetidas
     <span class="bnav-rep-badge" id="bnav-rep-badge" style="display:none">0</span>
+  </button>
+  <button class="bnav-btn" id="bnav-FIXTURES" onclick="navigateTo('FIXTURES')">
+    <span class="bnav-icon">⚽</span>Fixture
   </button>
   <button class="bnav-btn" id="bnav-REPORTS" onclick="showReport('repeated')">
     <span class="bnav-icon">📋</span>Reportes
